@@ -1,6 +1,18 @@
-/* Plug-and-Play Add-On Styles (Purani style.css ko bina chhede) */
+/* Plug-and-Play Add-Ons (Purana koi bhi feature remove kiye bina) */
 
-/* Golden Scratch Card */
+/* Scene 5 mein Photo Gallery + Extra Cards dono fit rakhne ke liye */
+#scene-5 .scene-inner {
+  max-height: 84dvh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+#scene-5 .polaroid-grid {
+  max-height: 36dvh;
+  flex-shrink: 0;
+}
+
+/* 1. Golden Scratch Card (Scene 4 Letter ke niche) */
 .addon-scratch-box {
   position: relative;
   margin-top: 12px;
@@ -28,7 +40,7 @@
   touch-action: none;
 }
 
-/* "Open When..." Mood Pills */
+/* 2. "Open When..." Mood Pills (Scene 5 Gallery ke upar) */
 .addon-mood-row {
   display: flex;
   flex-wrap: wrap;
@@ -63,9 +75,30 @@
   margin-bottom: 4px;
 }
 
-/* 3D Flip Cards (No-Photo Gallery Replacement) */
+/* 3. Extra 3D Adore Flip Cards (Photo Gallery ke niche) */
+.addon-flip-section {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.addon-sub-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #f5d08a;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.addon-flip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
 .addon-flip-card {
-  height: 122px;
+  height: 104px;
   perspective: 800px;
   cursor: pointer;
 }
@@ -102,24 +135,24 @@
 }
 
 .addon-flip-front span {
-  font-size: 24px;
-  margin-bottom: 4px;
+  font-size: 22px;
+  margin-bottom: 3px;
 }
 
 .addon-flip-front h4 {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #f5d08a;
 }
 
 .addon-flip-back {
   background: linear-gradient(145deg, #990d3c, #4a051d);
   transform: rotateY(180deg);
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.35;
   color: #fff;
 }
 
-/* Heartbeat Sync Strip in Scene 7 */
+/* 4. Heartbeat Sync Button (Scene 7) */
 .addon-heartbeat-btn {
   margin-bottom: 12px;
   padding: 9px 18px;
@@ -132,7 +165,7 @@
   cursor: pointer;
 }
 
-/* VIP Love Coupons in Scene 9 */
+/* 5. VIP Love Coupons (Scene 9) */
 .addon-coupons-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -165,23 +198,4 @@
   font-size: 10px;
   color: #ffccd9;
   display: block;
-}
-
-/* No-Photo Finale Name Crest */
-.addon-finale-crest {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.addon-finale-crest span {
-  font-family: 'Great Vibes', cursive;
-  font-size: 30px;
-  color: #fff;
-  text-shadow: 0 0 18px rgba(255, 42, 109, 0.9);
 }
