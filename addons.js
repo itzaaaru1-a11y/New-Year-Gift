@@ -1,6 +1,5 @@
 (function () {
-  const CFG = window.LOVE_CONFIG || {};
-  const HER_NAME = CFG.girlfriendName || "My Princess";
+  const HER_NAME = "Princess";
 
   /* 1. SCENE 4: GOLDEN SCRATCH CARD ADD-ON (Letter ke niche) */
   const letterPaper = document.getElementById("letterPaper");
@@ -8,7 +7,7 @@
     const scratchBox = document.createElement("div");
     scratchBox.className = "addon-scratch-box";
     scratchBox.innerHTML = `
-      <span>🎁 Secret Promise: In 2027, I promise to make you smile every day! ❤️</span>
+      <span>🎁 Secret Promise: In 2027, I promise to make you smile every day, Princess! ❤️</span>
       <canvas class="addon-scratch-canvas" id="addonScratchCanvas"></canvas>
     `;
     const actions = letterPaper.querySelector(".letter-actions");
@@ -67,7 +66,7 @@
 
     const moods = [
       { label: "Miss Me 🥺", msg: `Aankhein band karo ${HER_NAME}, main bas ek call door hoon. I miss you more! ❤️` },
-      { label: "Gussa Ho? 😤", msg: "Sorry meri jaan! Tumhara gussa bhi cute hai, ab jaldi se smile kar do 😘" },
+      { label: "Gussa Ho? 😤", msg: "Sorry meri Princess! Tumhara gussa bhi cute hai, ab jaldi se smile kar do 😘" },
       { label: "Can't Sleep 🌙", msg: "Soch lo main tumhare paas baitha hoon aur tumhara haath pakda hai. Sweet dreams 💖" }
     ];
 
@@ -88,7 +87,7 @@
     // B. Extra 3D Adore Flip Cards Gallery ke niche
     const flipWrap = document.createElement("div");
     flipWrap.className = "addon-flip-section";
-    flipWrap.innerHTML = `<span class="addon-sub-label">✨ Tap Cards Below To Read Why I Adore You ✨</span>`;
+    flipWrap.innerHTML = `<span class="addon-sub-label">✨ Tap Cards Below To Read Why I Adore My Princess ✨</span>`;
 
     const flipGrid = document.createElement("div");
     flipGrid.className = "addon-flip-grid";
@@ -125,7 +124,7 @@
     hbBtn.textContent = "💓 Tap to Feel My Heartbeat For You";
     hbBtn.onclick = () => {
       if (navigator.vibrate) navigator.vibrate([60, 100, 60, 250, 60, 100, 60]);
-      hbBtn.textContent = "💓 Lub-Dub... Synced With Yours! ❤️";
+      hbBtn.textContent = "💓 Lub-Dub... Synced With My Princess! ❤️";
       setTimeout(() => {
         hbBtn.textContent = "💓 Tap to Feel My Heartbeat For You";
       }, 2500);
@@ -151,7 +150,7 @@
       card.innerHTML = `<div>${c.icon}</div><h5>${c.title}</h5><small>${c.note}</small>`;
       card.onclick = () => {
         card.classList.add("redeemed");
-        card.querySelector("small").textContent = "✅ REDEEMED FOR YOU";
+        card.querySelector("small").textContent = "✅ REDEEMED FOR MY PRINCESS";
       };
       cpGrid.appendChild(card);
     });
