@@ -1,0 +1,187 @@
+/* Plug-and-Play Add-On Styles (Purani style.css ko bina chhede) */
+
+/* Golden Scratch Card */
+.addon-scratch-box {
+  position: relative;
+  margin-top: 12px;
+  height: 52px;
+  border-radius: 12px;
+  background: #2b0713;
+  color: #f5d08a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  border: 1px dashed #d4a24c;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.addon-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* "Open When..." Mood Pills */
+.addon-mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.addon-mood-pill {
+  background: rgba(245, 208, 138, 0.15);
+  border: 1px solid rgba(245, 208, 138, 0.35);
+  color: #f5d08a;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.addon-mood-pill:active {
+  transform: scale(0.94);
+}
+
+.addon-mood-toast {
+  background: rgba(255, 42, 109, 0.24);
+  border: 1px solid #ff2a6d;
+  color: #fff;
+  font-size: 12.5px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+/* 3D Flip Cards (No-Photo Gallery Replacement) */
+.addon-flip-card {
+  height: 122px;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.addon-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.addon-flip-card.flipped .addon-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.addon-flip-front,
+.addon-flip-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgba(245, 208, 138, 0.3);
+}
+
+.addon-flip-front {
+  background: linear-gradient(145deg, rgba(66, 9, 29, 0.88), rgba(22, 4, 12, 0.94));
+}
+
+.addon-flip-front span {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.addon-flip-front h4 {
+  font-size: 13px;
+  color: #f5d08a;
+}
+
+.addon-flip-back {
+  background: linear-gradient(145deg, #990d3c, #4a051d);
+  transform: rotateY(180deg);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #fff;
+}
+
+/* Heartbeat Sync Strip in Scene 7 */
+.addon-heartbeat-btn {
+  margin-bottom: 12px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid #f5d08a;
+  background: rgba(255, 42, 109, 0.25);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* VIP Love Coupons in Scene 9 */
+.addon-coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.addon-coupon {
+  background: linear-gradient(135deg, rgba(64, 10, 30, 0.85), rgba(26, 5, 14, 0.92));
+  border: 1px dashed #f5d08a;
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.addon-coupon.redeemed {
+  background: rgba(245, 208, 138, 0.2);
+  border-style: solid;
+}
+
+.addon-coupon h5 {
+  font-size: 12px;
+  color: #f5d08a;
+  margin: 2px 0;
+}
+
+.addon-coupon small {
+  font-size: 10px;
+  color: #ffccd9;
+  display: block;
+}
+
+/* No-Photo Finale Name Crest */
+.addon-finale-crest {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.addon-finale-crest span {
+  font-family: 'Great Vibes', cursive;
+  font-size: 30px;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255, 42, 109, 0.9);
+}
