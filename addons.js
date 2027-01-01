@@ -1,13 +1,21 @@
 (function () {
   const HER_NAME = "Princess";
 
-  /* 1. SCENE 4: GOLDEN SCRATCH CARD ADD-ON (Letter ke niche) */
+  /* 1. SCENE 4: GOLDEN SCRATCH CARD (4 Romantic New Year Promises) */
+  const SCRATCH_PROMISES = [
+    `🎁 Secret Promise: 2027 ke har ek din tumhari smile ki wajah sirf main banunga, ${HER_NAME}! ❤️`,
+    `🎁 Secret Promise: Chahe kitna bhi busy rahun, tumhare liye waqt aur pyaar kabhi kam nahi hoga! 💖`,
+    `🎁 Secret Promise: Har mushkil aur har khushi mein tumhara haath pakad kar saath chalunga, hamesha! 🤝❤️`,
+    `🎁 Secret Promise: Is naye saal mein tumhari har chhoti-badi khwahish poori karne ki koshish karunga! ✨`
+  ];
+
   const letterPaper = document.getElementById("letterPaper");
   if (letterPaper) {
+    const randomPromise = SCRATCH_PROMISES[Math.floor(Math.random() * SCRATCH_PROMISES.length)];
     const scratchBox = document.createElement("div");
     scratchBox.className = "addon-scratch-box";
     scratchBox.innerHTML = `
-      <span>🎁 Secret Promise: In 2027, I promise to make you smile every day, Princess! ❤️</span>
+      <span>${randomPromise}</span>
       <canvas class="addon-scratch-canvas" id="addonScratchCanvas"></canvas>
     `;
     const actions = letterPaper.querySelector(".letter-actions");
@@ -54,20 +62,40 @@
     if (env) env.addEventListener("click", () => setTimeout(setupScratch, 1050));
   }
 
-  /* 2. SCENE 5: MOOD PILLS + EXTRA 3D FLIP CARDS (Photo Gallery ko bina hataye) */
+  /* 2. SCENE 5: 6 ROMANTIC MOOD PILLS + EXTRA 3D FLIP CARDS */
   const scene5Col = document.querySelector("#scene-5 .center-col");
   const polaroidGrid = document.getElementById("polaroidGrid");
   if (scene5Col && polaroidGrid) {
-    // A. Mood Pills Gallery ke upar
     const moodRow = document.createElement("div");
     moodRow.className = "addon-mood-row";
     const toast = document.createElement("div");
     toast.className = "addon-mood-toast hidden";
 
     const moods = [
-      { label: "Miss Me 🥺", msg: `Aankhein band karo ${HER_NAME}, main bas ek call door hoon. I miss you more! ❤️` },
-      { label: "Gussa Ho? 😤", msg: "Sorry meri Princess! Tumhara gussa bhi cute hai, ab jaldi se smile kar do 😘" },
-      { label: "Can't Sleep 🌙", msg: "Soch lo main tumhare paas baitha hoon aur tumhara haath pakda hai. Sweet dreams 💖" }
+      {
+        label: "Miss Me 🥺",
+        msg: `Aankhein band karke ek gehri saans lo ${HER_NAME}... main har pal tumhare dil ke sabse kareeb hoon. Bas ek call karo, main haazir hoon! ❤️`
+      },
+      {
+        label: "Gussa Ho? 😤",
+        msg: `Kaan pakad ke sorry meri ${HER_NAME}! Tumhara gussa bhi mujhe pyara lagta hai, par tumhari smile ke bina mera din adhoora hai. Ab maan jao na 😘`
+      },
+      {
+        label: "Low Feel Ho? 🫂",
+        msg: `Jab bhi akela ya udaas lage, yaad rakhna koi hai jo tumse beinteha pyaar karta hai. Sab thik ho jayega, main hoon na tumhare saath 💖`
+      },
+      {
+        label: "Can't Sleep 🌙",
+        msg: `Phone side mein rakho aur soch lo main tumhare paas baitha hoon, tumhare baalon mein haath pher raha hoon. Sweet dreams meri jaan ✨`
+      },
+      {
+        label: "Overthinking? 💭",
+        msg: `Zyada mat socho ${HER_NAME}—tum jaisi ho bilkul perfect ho, aur mera dil sirf aur sirf tumhara hai. Relax karo ❤️`
+      },
+      {
+        label: "Need Hugs 💕",
+        msg: `Ek virtual tight hug aur forehead kiss sirf tumhare liye! Tum meri duniya ki sabse special insaan ho 👑💋`
+      }
     ];
 
     moods.forEach((m) => {
@@ -84,7 +112,7 @@
     scene5Col.insertBefore(moodRow, polaroidGrid);
     scene5Col.insertBefore(toast, polaroidGrid);
 
-    // B. Extra 3D Adore Flip Cards Gallery ke niche
+    // Extra 3D Adore Flip Cards Gallery ke niche
     const flipWrap = document.createElement("div");
     flipWrap.className = "addon-flip-section";
     flipWrap.innerHTML = `<span class="addon-sub-label">✨ Tap Cards Below To Read Why I Adore My Princess ✨</span>`;
