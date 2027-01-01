@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=10.0, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=8.0, user-scalable=yes" />
   <title>For You ❤️</title>
   <style>
     * {
@@ -16,162 +16,506 @@
       width: 100%;
       height: 100dvh;
       min-height: 100vh;
-      background-color: #000;
+      background: #000;
       overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       font-family: 'Courier New', Courier, monospace;
-      touch-action: manipulation pinch-zoom;
+      touch-action: pinch-zoom;
     }
 
-    .portrait {
+    canvas {
+      display: block;
       width: 100vw;
-      max-width: 480px;
       height: 100dvh;
-      min-height: 100vh;
-      font-size: 6.5px;
-      line-height: 6px;
-      font-weight: 900;
-      letter-spacing: -0.2px;
-      text-align: justify;
-      word-break: break-all;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-      background-image: url('photo.jpg');
-      background-size: cover;
-      background-position: center top;
-      background-repeat: no-repeat;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      filter: contrast(138%) brightness(115%);
     }
 
-    /* Touch Wave / Ripple Layer */
-    #fx-layer {
+    /* Chhota sa hidden camera button (agar kabhi live photo test karni ho) */
+    #photoBtn {
       position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 999;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      background: rgba(255, 45, 95, 0.18);
+      border: 1px solid rgba(255, 120, 150, 0.35);
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: 0.3s;
     }
 
-    .wave-ring {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 65, 108, 0.95);
-      box-shadow: 0 0 14px rgba(255, 65, 108, 0.85), inset 0 0 8px rgba(255, 255, 255, 0.5);
-      transform: translate(-50%, -50%) scale(0.2);
-      animation: waveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .wave-ring.outer {
-      border-color: rgba(255, 255, 255, 0.6);
-      box-shadow: 0 0 18px rgba(255, 105, 135, 0.65);
-      animation-delay: 0.08s;
-    }
-
-    @keyframes waveExpand {
-      0% {
-        transform: translate(-50%, -50%) scale(0.2);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(6.5);
-        opacity: 0;
-      }
-    }
-
-    .tap-heart {
-      position: absolute;
-      font-size: 14px;
+    #photoBtn.missing {
+      top: 50%;
+      left: 50%;
+      right: auto;
       transform: translate(-50%, -50%);
-      animation: heartFloat 0.95s ease-out forwards;
-      filter: drop-shadow(0 0 6px rgba(255, 50, 90, 0.8));
-    }
-
-    @keyframes heartFloat {
-      0% {
-        transform: translate(-50%, -50%) scale(0.5);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(var(--dx), var(--dy)) scale(1.2);
-        opacity: 0;
-      }
+      font-size: 15px;
+      padding: 14px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #ff2a6d, #ff5e8e);
+      box-shadow: 0 0 25px rgba(255, 42, 109, 0.7);
     }
   </style>
 </head>
 <body>
-  <div class="portrait" id="textWall"></div>
-  <div id="fx-layer"></div>
+  <canvas id="scene"></canvas>
+  <button id="photoBtn" title="Change Photo">📷</button>
+  <input type="file" id="fileInput" accept="image/*" hidden />
 
   <script>
-    // Yahan apna message likhein
-    const phrase = "I LOVE YOU ❤️ ";
-    const wall = document.getElementById("textWall");
-    const fxLayer = document.getElementById("fx-layer");
+    // Yahan apna pasandida text badal sakte hain (jaise "HAPPY NEW YEAR 2027 ♥ ")
+    const PHRASE = "I LOVE YOU ♥ ";
 
-    // Phone ki screen height/width ke hisab se auto-fit text
-    function fillPortraitText() {
-      const area = window.innerWidth * window.innerHeight;
-      const repeatCount = Math.max(3500, Math.ceil(area / 14));
-      wall.innerText = phrase.repeat(repeatCount);
-    }
-    fillPortraitText();
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const photoBtn = document.getElementById("photoBtn");
+    const fileInput = document.getElementById("fileInput");
 
-    // Screen par kahin bhi touch karne par wave + hearts effect
-    function spawnWave(x, y) {
-      if (navigator.vibrate) {
-        navigator.vibrate(20);
-      }
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-      const ring1 = document.createElement("div");
-      ring1.className = "wave-ring";
-      ring1.style.left = x + "px";
-      ring1.style.top = y + "px";
+    let cells = [];
+    let petals = [];
+    let ripples = [];
+    let webBursts = [];
+    let loadedImg = null;
+    let startTime = performance.now();
+    let isPointerDown = false;
+    let isPinching = false;
+    let lastSwipeTime = 0;
 
-      const ring2 = document.createElement("div");
-      ring2.className = "wave-ring outer";
-      ring2.style.left = x + "px";
-      ring2.style.top = y + "px";
+    // Photo load karna (default: photo.jpg)
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedImg = img;
+      photoBtn.classList.remove("missing");
+      photoBtn.textContent = "📷";
+      startTime = performance.now();
+      buildTextPortrait();
+    };
+    img.onerror = () => {
+      photoBtn.classList.add("missing");
+      photoBtn.textContent = "📷 Select Her Photo";
+    };
+    img.src = "photo.jpg";
 
-      fxLayer.appendChild(ring1);
-      fxLayer.appendChild(ring2);
-
-      const emojis = ["❤️", "✨", "💖"];
-      for (let i = 0; i < 3; i++) {
-        const heart = document.createElement("span");
-        heart.className = "tap-heart";
-        heart.textContent = emojis[i % emojis.length];
-        heart.style.left = x + "px";
-        heart.style.top = y + "px";
-
-        const angle = (-90 + (i - 1) * 40) * (Math.PI / 180);
-        const dist = 45 + Math.random() * 25;
-        heart.style.setProperty("--dx", `calc(-50% + ${Math.cos(angle) * dist}px)`);
-        heart.style.setProperty("--dy", `calc(-50% + ${Math.sin(angle) * dist}px)`);
-
-        fxLayer.appendChild(heart);
-        setTimeout(() => heart.remove(), 1000);
-      }
-
-      setTimeout(() => {
-        ring1.remove();
-        ring2.remove();
-      }, 950);
-    }
-
-    // Single tap par wave chalegi, 2-finger zoom par interference nahi hoga
-    window.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary) return;
-      spawnWave(e.clientX, e.clientY);
+    photoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fileInput.click();
     });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Photo ke har pixel ko "I LOVE YOU" text grid mein badalna
+    function buildTextPortrait() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (!loadedImg) return;
+
+      const frameW = W > 560 ? 450 : W;
+      const frameH = H;
+      const frameX = (W - frameW) / 2;
+
+      // Offscreen canvas par photo sample karna
+      const off = document.createElement("canvas");
+      off.width = frameW;
+      off.height = frameH;
+      const octx = off.getContext("2d");
+
+      const imgRatio = loadedImg.width / loadedImg.height;
+      const frameRatio = frameW / frameH;
+      let drawW, drawH, offsetX, offsetY;
+
+      if (imgRatio > frameRatio) {
+        drawH = frameH;
+        drawW = frameH * imgRatio;
+        offsetX = (frameW - drawW) / 2;
+        offsetY = 0;
+      } else {
+        drawW = frameW;
+        drawH = frameW / imgRatio;
+        offsetX = 0;
+        offsetY = (frameH - drawH) * 0.22; // Chehra upar-center mein perfectly frame hoga
+      }
+
+      octx.drawImage(loadedImg, offsetX, offsetY, drawW, drawH);
+      const pixels = octx.getImageData(0, 0, frameW, frameH).data;
+
+      const fontSize = W < 400 ? 7.4 : 8.2;
+      const cellW = fontSize * 0.58;
+      const cellH = fontSize * 0.88;
+
+      const cols = Math.floor(frameW / cellW);
+      const rows = Math.floor(frameH / cellH);
+
+      cells = [];
+      let charIndex = 0;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = frameX + c * cellW + cellW / 2;
+          const y = r * cellH + cellH / 2;
+
+          const px = Math.min(frameW - 1, Math.floor(c * cellW + cellW / 2));
+          const py = Math.min(frameH - 1, Math.floor(r * cellH + cellH / 2));
+          const idx = (py * frameW + px) * 4;
+
+          const red = pixels[idx];
+          const green = pixels[idx + 1];
+          const blue = pixels[idx + 2];
+
+          // Brightness aur contrast curve taki chehra 100% sharp ubhre
+          const rawLum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+          const lum = Math.pow(Math.max(0, (rawLum - 0.05) / 0.95), 1.12);
+
+          // Romantic rose + original face color blend
+          const cr = Math.min(255, Math.round(red * 0.72 + 255 * 0.28 * lum));
+          const cg = Math.min(255, Math.round(green * 0.68 + 140 * 0.32 * lum));
+          const cb = Math.min(255, Math.round(blue * 0.72 + 175 * 0.28 * lum));
+
+          const ch = PHRASE[charIndex % PHRASE.length];
+          charIndex++;
+
+          cells.push({
+            x,
+            y,
+            char: ch,
+            r: cr,
+            g: cg,
+            b: cb,
+            lum,
+            ox: 0,
+            oy: 0,
+            vx: 0,
+            vy: 0,
+            energy: 0,
+            normY: r / rows,
+            wavePhase: c * 0.09 + r * 0.06
+          });
+        }
+      }
+    }
+
+    // 3D Gulab ki Pankhudiyan (Rose Petals)
+    function createPetal(x, y, isBurst = false) {
+      return {
+        x: x ?? Math.random() * W,
+        y: y ?? -20 - Math.random() * H * 0.4,
+        size: isBurst ? 7 + Math.random() * 6 : 6 + Math.random() * 7,
+        vx: isBurst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.8,
+        vy: isBurst ? -2 - Math.random() * 4.5 : 0.9 + Math.random() * 1.4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.08,
+        flip: Math.random() * Math.PI * 2,
+        vFlip: 0.04 + Math.random() * 0.06,
+        swayOffset: Math.random() * 100,
+        alpha: isBurst ? 1 : 0.65 + Math.random() * 0.35,
+        hue: 335 + Math.random() * 22,
+        isBurst
+      };
+    }
+
+    for (let i = 0; i < 36; i++) {
+      const p = createPetal();
+      p.y = Math.random() * H;
+      petals.push(p);
+    }
+
+    function drawRosePetal(p, t) {
+      ctx.save();
+      const swayX = p.isBurst ? 0 : Math.sin(t * 0.0018 + p.swayOffset) * 1.1;
+      ctx.translate(p.x + swayX, p.y);
+      ctx.rotate(p.rot);
+      const scaleY = Math.max(0.25, Math.abs(Math.cos(p.flip)));
+      ctx.scale(1, scaleY);
+
+      const s = p.size;
+      const grad = ctx.createRadialGradient(-s * 0.2, -s * 0.2, 1, 0, 0, s * 1.2);
+      grad.addColorStop(0, `hsla(${p.hue}, 100%, 76%, ${p.alpha})`);
+      grad.addColorStop(0.6, `hsla(${p.hue - 6}, 92%, 52%, ${p.alpha})`);
+      grad.addColorStop(1, `hsla(${p.hue - 14}, 95%, 28%, ${p.alpha * 0.9})`);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(s * 0.95, -s * 0.7, s * 0.9, s * 0.6, 0, s);
+      ctx.bezierCurveTo(-s * 0.9, s * 0.6, -s * 0.95, -s * 0.7, 0, -s);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Web + Shockwave + Flower Burst Trigger
+    function triggerWebWaveEffect(x, y, fullBurst = true) {
+      if (fullBurst && navigator.vibrate) {
+        navigator.vibrate(25);
+      }
+
+      // 1. Liquid shockwave jo text letters ko hilayegi
+      ripples.push({
+        x,
+        y,
+        radius: 4,
+        maxRadius: fullBurst ? Math.max(W, H) * 0.55 : 130,
+        speed: fullBurst ? 7.5 : 5.5,
+        alpha: fullBurst ? 1 : 0.65
+      });
+
+      // 2. Web / Constellation glowing network effect
+      if (fullBurst) {
+        const nodes = [];
+        const rings = 3;
+        const spokes = 8;
+        for (let r = 1; r <= rings; r++) {
+          for (let s = 0; s < spokes; s++) {
+            const angle = (s / spokes) * Math.PI * 2 + (r % 2) * 0.22;
+            nodes.push({
+              angle,
+              distFactor: r / rings,
+              jitter: (Math.random() - 0.5) * 0.18
+            });
+          }
+        }
+        webBursts.push({
+          x,
+          y,
+          radius: 10,
+          maxRadius: 155,
+          alpha: 1,
+          nodes,
+          spokes,
+          rings
+        });
+      }
+
+      // 3. Gulab ki pankhudiyon ka burst
+      const burstCount = fullBurst ? 14 : 3;
+      for (let i = 0; i < burstCount; i++) {
+        petals.push(createPetal(x, y, true));
+      }
+    }
+
+    function drawWebBurst(wb) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 110, 160, ${wb.alpha * 0.75})`;
+      ctx.shadowColor = "rgba(255, 50, 120, 0.9)";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 1.1;
+
+      const pts = wb.nodes.map((n) => {
+        const r = wb.radius * n.distFactor;
+        const a = n.angle + n.jitter;
+        return {
+          x: wb.x + Math.cos(a) * r,
+          y: wb.y + Math.sin(a) * r
+        };
+      });
+
+      // Radial web threads
+      for (let s = 0; s < wb.spokes; s++) {
+        ctx.beginPath();
+        ctx.moveTo(wb.x, wb.y);
+        for (let r = 0; r < wb.rings; r++) {
+          const p = pts[r * wb.spokes + s];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Circular web rings
+      for (let r = 0; r < wb.rings; r++) {
+        ctx.beginPath();
+        for (let s = 0; s <= wb.spokes; s++) {
+          const p = pts[r * wb.spokes + (s % wb.spokes)];
+          if (s === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      // Glowing web nodes
+      ctx.fillStyle = `rgba(255, 225, 240, ${wb.alpha})`;
+      for (const p of pts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Main 60fps Animation Loop
+    function animate(now) {
+      const elapsed = (now - startTime) / 1000;
+      const introProgress = Math.min(1, elapsed / 1.7);
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, W, H);
+
+      // Update ripples & push text cells
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.radius += rp.speed;
+        rp.alpha = Math.max(0, 1 - rp.radius / rp.maxRadius);
+
+        for (let j = 0; j < cells.length; j++) {
+          const c = cells[j];
+          const dx = c.x - rp.x;
+          const dy = c.y - rp.y;
+          const dist = Math.hypot(dx, dy);
+          const band = Math.abs(dist - rp.radius);
+
+          if (band < 28 && dist > 1) {
+            const force = (1 - band / 28) * rp.alpha * 3.2;
+            c.vx += (dx / dist) * force;
+            c.vy += (dy / dist) * force;
+            c.energy = Math.min(1, c.energy + (1 - band / 28) * rp.alpha * 0.85);
+          }
+        }
+
+        if (rp.alpha <= 0.01) {
+          ripples.splice(i, 1);
+        }
+      }
+
+      // Draw glowing "I LOVE YOU" text mosaic
+      const baseFontSize = W < 400 ? 7.4 : 8.2;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+
+        // Intro reveal sweep
+        if (c.normY > introProgress) continue;
+        const edgeBoost = Math.max(0, 1 - Math.abs(c.normY - introProgress) * 14);
+
+        // Spring physics wapasi apni jagah aane ke liye
+        c.vx += -c.ox * 0.14;
+        c.vy += -c.oy * 0.14;
+        c.vx *= 0.8;
+        c.vy *= 0.8;
+        c.ox += c.vx;
+        c.oy += c.vy;
+        c.energy *= 0.92;
+
+        // Continuous heartbeat shimmer wave across portrait
+        const shimmer = (Math.sin(elapsed * 2.4 - c.wavePhase) * 0.5 + 0.5) * 0.22;
+        const totalEnergy = Math.min(1.4, c.lum + shimmer * c.lum + c.energy + edgeBoost * 0.7);
+
+        const alpha = Math.min(1, 0.09 + totalEnergy * 0.95);
+        const boostR = Math.min(255, Math.round(c.r + (c.energy + edgeBoost) * 120));
+        const boostG = Math.min(255, Math.round(c.g + (c.energy + edgeBoost) * 70));
+        const boostB = Math.min(255, Math.round(c.b + (c.energy + edgeBoost) * 110));
+
+        const scale = 1 + c.energy * 0.45 + edgeBoost * 0.25;
+        ctx.font = `900 ${(baseFontSize * scale).toFixed(1)}px 'Courier New', monospace`;
+        ctx.fillStyle = `rgba(${boostR}, ${boostG}, ${boostB}, ${alpha.toFixed(3)})`;
+
+        ctx.fillText(c.char, c.x + c.ox, c.y + c.oy);
+      }
+
+      // Draw expanding liquid rings
+      for (const rp of ripples) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 85, 145, ${rp.alpha * 0.65})`;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "rgba(255, 50, 120, 0.9)";
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Update & draw web bursts
+      for (let i = webBursts.length - 1; i >= 0; i--) {
+        const wb = webBursts[i];
+        wb.radius += (wb.maxRadius - wb.radius) * 0.14;
+        wb.alpha -= 0.024;
+        if (wb.alpha <= 0) {
+          webBursts.splice(i, 1);
+        } else {
+          drawWebBurst(wb);
+        }
+      }
+
+      // Update & draw 3D rose petals
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        p.flip += p.vFlip;
+
+        if (p.isBurst) {
+          p.vy += 0.11; // Gravity for burst petals
+          p.vx *= 0.98;
+          p.alpha -= 0.015;
+          if (p.alpha <= 0 || p.y > H + 30) {
+            petals.splice(i, 1);
+            continue;
+          }
+        } else if (p.y > H + 25) {
+          petals[i] = createPetal();
+        }
+
+        drawRosePetal(p, now);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Touch & Click Events (2-finger pinch zoom ko disturb kiye bina)
+    window.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 1) {
+        isPinching = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      setTimeout(() => { isPinching = false; }, 120);
+    }, { passive: true });
+
+    window.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || isPinching) return;
+      isPointerDown = true;
+      triggerWebWaveEffect(e.clientX, e.clientY, true);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isPointerDown || !e.isPrimary || isPinching) return;
+      const now = performance.now();
+      if (now - lastSwipeTime > 55) {
+        lastSwipeTime = now;
+        triggerWebWaveEffect(e.clientX, e.clientY, false);
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      isPointerDown = false;
+    });
+
+    window.addEventListener("resize", () => {
+      buildTextPortrait();
+    });
+
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
