@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=8.0, user-scalable=yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>For You ❤️</title>
   <style>
     * {
@@ -10,15 +10,16 @@
       padding: 0;
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
       width: 100%;
       height: 100dvh;
       min-height: 100vh;
-      background: #000;
+      background: #030005;
       overflow: hidden;
-      font-family: 'Courier New', Courier, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       touch-action: pinch-zoom;
     }
 
@@ -28,494 +29,761 @@
       height: 100dvh;
     }
 
-    /* Chhota sa hidden camera button (agar kabhi live photo test karni ho) */
-    #photoBtn {
+    /* Top Floating Controls */
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .top-bar.hidden, .bottom-dock.hidden {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    .pill-btn {
+      pointer-events: auto;
+      background: rgba(20, 8, 18, 0.65);
+      border: 1px solid rgba(255, 95, 145, 0.35);
+      color: #ffd6e4;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.93);
+    }
+
+    #eyeToggle {
       position: fixed;
       top: 12px;
       right: 12px;
-      z-index: 20;
-      background: rgba(255, 45, 95, 0.18);
-      border: 1px solid rgba(255, 120, 150, 0.35);
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 20px;
-      backdrop-filter: blur(6px);
+      z-index: 40;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(20, 8, 18, 0.55);
+      border: 1px solid rgba(255, 95, 145, 0.3);
+      color: #fff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
       cursor: pointer;
-      transition: 0.3s;
     }
 
-    #photoBtn.missing {
+    /* Bottom Dock for 5 Animations & 5 Touch Effects */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .scroll-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 4px 6px;
+      scrollbar-width: none;
+      background: rgba(15, 5, 14, 0.62);
+      border: 1px solid rgba(255, 80, 135, 0.22);
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: none;
+      background: transparent;
+      color: rgba(255, 220, 232, 0.72);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #ff2a6d, #ff6b9d);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 42, 109, 0.65);
+    }
+
+    .chip.fx-chip.active {
+      background: linear-gradient(135deg, #8a2be2, #ff2a6d);
+      box-shadow: 0 0 12px rgba(180, 50, 220, 0.65);
+    }
+
+    /* Missing Photo Prompt */
+    #uploadPrompt {
+      position: fixed;
       top: 50%;
       left: 50%;
-      right: auto;
       transform: translate(-50%, -50%);
-      font-size: 15px;
-      padding: 14px 24px;
-      color: #fff;
+      z-index: 50;
       background: linear-gradient(135deg, #ff2a6d, #ff5e8e);
-      box-shadow: 0 0 25px rgba(255, 42, 109, 0.7);
+      color: #fff;
+      border: none;
+      padding: 15px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 0 30px rgba(255, 42, 109, 0.8);
+      cursor: pointer;
+      display: none;
     }
   </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-  <button id="photoBtn" title="Change Photo">📷</button>
+  <canvas id="canvas"></canvas>
+
+  <div class="top-bar" id="topBar" style="padding-right: 42px;">
+    <button class="pill-btn" id="replayBtn">🔄 Replay</button>
+    <button class="pill-btn" id="photoBtn">📷 Photo</button>
+  </div>
+  <button id="eyeToggle" title="Hide/Show Buttons for Reel Recording">👁️</button>
+
+  <button id="uploadPrompt">📷 Tap to Select Her Photo</button>
   <input type="file" id="fileInput" accept="image/*" hidden />
 
-  <script>
-    // Yahan apna pasandida text badal sakte hain (jaise "HAPPY NEW YEAR 2027 ♥ ")
-    const PHRASE = "I LOVE YOU ♥ ";
+  <div class="bottom-dock" id="bottomDock">
+    <!-- 5 Portrait Animations -->
+    <div class="scroll-row" id="animRow">
+      <button class="chip active" data-anim="rose">🌹 Rose Morph</button>
+      <button class="chip" data-anim="text">💌 I Love You</button>
+      <button class="chip" data-anim="heart">💖 Heart Galaxy</button>
+      <button class="chip" data-anim="butterfly">🦋 Butterflies</button>
+      <button class="chip" data-anim="firework">🎆 Fireworks</button>
+    </div>
 
-    const canvas = document.getElementById("scene");
+    <!-- 5 Touch / Click Effects -->
+    <div class="scroll-row" id="fxRow">
+      <button class="chip fx-chip active" data-fx="web">🕸️ Web Wave</button>
+      <button class="chip fx-chip" data-fx="petals">🌸 Petal Burst</button>
+      <button class="chip fx-chip" data-fx="vortex">🧲 Heart Magnet</button>
+      <button class="chip fx-chip" data-fx="lightning">⚡ Neon Sparks</button>
+      <button class="chip fx-chip" data-fx="bubbles">🫧 Love Bubbles</button>
+    </div>
+  </div>
+
+  <script>
+    const PHRASE = "ILOVEYOU♥";
+    const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
-    const photoBtn = document.getElementById("photoBtn");
-    const fileInput = document.getElementById("fileInput");
 
     let W = window.innerWidth;
     let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let cells = [];
-    let petals = [];
-    let ripples = [];
-    let webBursts = [];
+    let particles = [];
+    let bgPetals = [];
+    let fxItems = []; // ripples, webs, burst petals, lightning, bubbles
     let loadedImg = null;
-    let startTime = performance.now();
-    let isPointerDown = false;
-    let isPinching = false;
-    let lastSwipeTime = 0;
 
-    // Photo load karna (default: photo.jpg)
+    let currentAnim = "rose";     // rose | text | heart | butterfly | firework
+    let currentFx = "web";        // web | petals | vortex | lightning | bubbles
+    let animStartTime = performance.now();
+
+    let pointer = { x: W / 2, y: H / 2, down: false, pinching: false };
+    let lastMoveFx = 0;
+
+    // Load default photo.jpg
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
       loadedImg = img;
-      photoBtn.classList.remove("missing");
-      photoBtn.textContent = "📷";
-      startTime = performance.now();
-      buildTextPortrait();
+      document.getElementById("uploadPrompt").style.display = "none";
+      initParticles();
     };
     img.onerror = () => {
-      photoBtn.classList.add("missing");
-      photoBtn.textContent = "📷 Select Her Photo";
+      document.getElementById("uploadPrompt").style.display = "block";
     };
     img.src = "photo.jpg";
 
-    photoBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      fileInput.click();
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    // File Picker
+    const fileInput = document.getElementById("fileInput");
+    document.getElementById("photoBtn").onclick = () => fileInput.click();
+    document.getElementById("uploadPrompt").onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        img.src = ev.target.result;
+      reader.onload = (ev) => { img.src = ev.target.result; };
+      reader.readAsDataURL(f);
+    };
+
+    // Hide/Show UI for clean reel recording
+    let uiHidden = false;
+    document.getElementById("eyeToggle").onclick = () => {
+      uiHidden = !uiHidden;
+      document.getElementById("topBar").classList.toggle("hidden", uiHidden);
+      document.getElementById("bottomDock").classList.toggle("hidden", uiHidden);
+    };
+
+    // Replay current animation
+    document.getElementById("replayBtn").onclick = () => {
+      resetAnimationState();
+    };
+
+    // Switch 5 Animations
+    document.querySelectorAll("#animRow .chip").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#animRow .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentAnim = btn.dataset.anim;
+        resetAnimationState();
       };
-      reader.readAsDataURL(file);
     });
 
-    // Photo ke har pixel ko "I LOVE YOU" text grid mein badalna
-    function buildTextPortrait() {
+    // Switch 5 Touch Effects
+    document.querySelectorAll("#fxRow .chip").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#fxRow .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFx = btn.dataset.fx;
+        triggerTouchEffect(W / 2, H / 2, true);
+      };
+    });
+
+    // Sample Photo into Pure Particles (NO background photo drawn!)
+    function initParticles() {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (!loadedImg) return;
 
-      const frameW = W > 560 ? 450 : W;
-      const frameH = H;
+      const frameW = Math.min(W * 0.94, 430);
+      const frameH = H * 0.78;
       const frameX = (W - frameW) / 2;
+      const frameY = H * 0.07;
 
-      // Offscreen canvas par photo sample karna
       const off = document.createElement("canvas");
-      off.width = frameW;
-      off.height = frameH;
+      off.width = Math.floor(frameW);
+      off.height = Math.floor(frameH);
       const octx = off.getContext("2d");
 
       const imgRatio = loadedImg.width / loadedImg.height;
-      const frameRatio = frameW / frameH;
-      let drawW, drawH, offsetX, offsetY;
-
-      if (imgRatio > frameRatio) {
-        drawH = frameH;
-        drawW = frameH * imgRatio;
-        offsetX = (frameW - drawW) / 2;
-        offsetY = 0;
+      const boxRatio = frameW / frameH;
+      let dw, dh, ox, oy;
+      if (imgRatio > boxRatio) {
+        dh = frameH;
+        dw = frameH * imgRatio;
+        ox = (frameW - dw) / 2;
+        oy = 0;
       } else {
-        drawW = frameW;
-        drawH = frameW / imgRatio;
-        offsetX = 0;
-        offsetY = (frameH - drawH) * 0.22; // Chehra upar-center mein perfectly frame hoga
+        dw = frameW;
+        dh = frameW / imgRatio;
+        ox = 0;
+        oy = (frameH - dh) * 0.2;
       }
 
-      octx.drawImage(loadedImg, offsetX, offsetY, drawW, drawH);
-      const pixels = octx.getImageData(0, 0, frameW, frameH).data;
+      octx.drawImage(loadedImg, ox, oy, dw, dh);
+      const data = octx.getImageData(0, 0, off.width, off.height).data;
 
-      const fontSize = W < 400 ? 7.4 : 8.2;
-      const cellW = fontSize * 0.58;
-      const cellH = fontSize * 0.88;
+      // Grid spacing tuned for 60fps mobile performance + sharp face details
+      const step = W < 400 ? 6 : 6.8;
+      const cols = Math.floor(off.width / step);
+      const rows = Math.floor(off.height / step);
 
-      const cols = Math.floor(frameW / cellW);
-      const rows = Math.floor(frameH / cellH);
-
-      cells = [];
-      let charIndex = 0;
+      particles = [];
+      let idxChar = 0;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = frameX + c * cellW + cellW / 2;
-          const y = r * cellH + cellH / 2;
+          const px = Math.floor(c * step + step / 2);
+          const py = Math.floor(r * step + step / 2);
+          const i = (py * off.width + px) * 4;
 
-          const px = Math.min(frameW - 1, Math.floor(c * cellW + cellW / 2));
-          const py = Math.min(frameH - 1, Math.floor(r * cellH + cellH / 2));
-          const idx = (py * frameW + px) * 4;
+          const red = data[i];
+          const green = data[i + 1];
+          const blue = data[i + 2];
+          const lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
 
-          const red = pixels[idx];
-          const green = pixels[idx + 1];
-          const blue = pixels[idx + 2];
+          // Skip pure black background pixels so face floats cleanly
+          if (lum < 0.07) continue;
 
-          // Brightness aur contrast curve taki chehra 100% sharp ubhre
-          const rawLum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
-          const lum = Math.pow(Math.max(0, (rawLum - 0.05) / 0.95), 1.12);
+          // Boost contrast slightly for crisp facial features
+          const boost = Math.min(1.25, 0.85 + lum * 0.45);
+          const tr = Math.min(255, Math.round(red * boost));
+          const tg = Math.min(255, Math.round(green * boost));
+          const tb = Math.min(255, Math.round(blue * boost));
 
-          // Romantic rose + original face color blend
-          const cr = Math.min(255, Math.round(red * 0.72 + 255 * 0.28 * lum));
-          const cg = Math.min(255, Math.round(green * 0.68 + 140 * 0.32 * lum));
-          const cb = Math.min(255, Math.round(blue * 0.72 + 175 * 0.28 * lum));
-
-          const ch = PHRASE[charIndex % PHRASE.length];
-          charIndex++;
-
-          cells.push({
-            x,
-            y,
-            char: ch,
-            r: cr,
-            g: cg,
-            b: cb,
-            lum,
-            ox: 0,
-            oy: 0,
+          particles.push({
+            tx: frameX + px,
+            ty: frameY + py,
+            x: W / 2,
+            y: H / 2,
             vx: 0,
             vy: 0,
-            energy: 0,
-            normY: r / rows,
-            wavePhase: c * 0.09 + r * 0.06
+            tr, tg, tb,
+            cr: 255, cg: 30, cb: 90,
+            lum,
+            size: (step * 0.52) * (0.65 + lum * 0.55),
+            char: PHRASE[idxChar++ % PHRASE.length],
+            phase: Math.random() * Math.PI * 2,
+            delay: (r / rows) * 0.65 + Math.random() * 0.25,
+            // Start coordinates for morphs
+            sx: W / 2,
+            sy: H / 2,
+            roseAngle: Math.random() * Math.PI * 2,
+            roseLayer: Math.floor(Math.random() * 5),
+            heartT: Math.random() * Math.PI * 2,
+            fwAngle: Math.random() * Math.PI * 2,
+            fwSpeed: 2 + Math.random() * 8
+          });
+        }
+      }
+
+      resetAnimationState();
+    }
+
+    function resetAnimationState() {
+      animStartTime = performance.now();
+      const cx = W / 2;
+      const cy = H * 0.44;
+
+      particles.forEach((p, idx) => {
+        p.vx = 0;
+        p.vy = 0;
+
+        if (currentAnim === "rose") {
+          // Arrange into a 3D layered blooming rose at center
+          const k = 5;
+          const theta = p.roseAngle;
+          const layerScale = 0.25 + (p.roseLayer / 4) * 0.75;
+          const maxR = Math.min(W, H) * 0.26 * layerScale;
+          const r = maxR * (0.35 + 0.65 * Math.abs(Math.cos(k * theta + p.roseLayer * 0.6)));
+          p.sx = cx + Math.cos(theta) * r;
+          p.sy = cy + Math.sin(theta) * r;
+          p.x = cx;
+          p.y = cy;
+          p.cr = 255;
+          p.cg = 20 + p.roseLayer * 18;
+          p.cb = 75 + p.roseLayer * 15;
+        } else if (currentAnim === "heart") {
+          // Giant parametric heart nebula
+          const t = p.heartT;
+          const scale = Math.min(W, H) * 0.019;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          const spread = 0.85 + Math.random() * 0.3;
+          p.sx = cx + hx * scale * spread;
+          p.sy = cy + hy * scale * spread;
+          p.x = p.sx;
+          p.y = p.sy;
+          p.cr = 255;
+          p.cg = 50;
+          p.cb = 140;
+        } else if (currentAnim === "butterfly") {
+          // Fly in from outer screen edges
+          const side = idx % 4;
+          p.sx = side === 0 ? -30 : side === 1 ? W + 30 : Math.random() * W;
+          p.sy = side === 2 ? -30 : side === 3 ? H + 30 : Math.random() * H;
+          p.x = p.sx;
+          p.y = p.sy;
+          p.cr = 255;
+          p.cg = 180;
+          p.cb = 220;
+        } else if (currentAnim === "firework") {
+          // Launch from bottom and burst
+          p.sx = cx;
+          p.sy = H * 0.85;
+          p.x = cx;
+          p.y = H * 0.38;
+          p.vx = Math.cos(p.fwAngle) * p.fwSpeed;
+          p.vy = Math.sin(p.fwAngle) * p.fwSpeed - 2;
+          p.cr = 255;
+          p.cg = 215;
+          p.cb = 90;
+        } else {
+          // Text Matrix rain-in
+          p.sx = p.tx;
+          p.sy = p.ty - H * 0.6;
+          p.x = p.sx;
+          p.y = p.sy;
+          p.cr = p.tr;
+          p.cg = p.tg;
+          p.cb = p.tb;
+        }
+      });
+    }
+
+    // Ambient falling 3D rose petals in background
+    for (let i = 0; i < 22; i++) {
+      bgPetals.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 5 + Math.random() * 6,
+        vy: 0.7 + Math.random() * 1.1,
+        rot: Math.random() * 6.28,
+        vRot: (Math.random() - 0.5) * 0.06,
+        flip: Math.random() * 6.28,
+        sway: Math.random() * 10
+      });
+    }
+
+    function drawPetalShape(x, y, size, rot, flip, color, alpha = 0.85) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(flip))));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.bezierCurveTo(size * 0.9, -size * 0.6, size * 0.85, size * 0.6, 0, size);
+      ctx.bezierCurveTo(-size * 0.85, size * 0.6, -size * 0.9, -size * 0.6, 0, -size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMiniHeart(x, y, size, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y + size * 0.35);
+      ctx.bezierCurveTo(x - size, y - size * 0.5, x - size * 0.5, y - size * 1.1, x, y - size * 0.45);
+      ctx.bezierCurveTo(x + size * 0.5, y - size * 1.1, x + size, y - size * 0.5, x, y + size * 0.35);
+      ctx.fill();
+    }
+
+    // 5 Touch/Click Effect Spawner
+    function triggerTouchEffect(x, y, isTap = true) {
+      if (isTap && navigator.vibrate) navigator.vibrate(20);
+
+      if (currentFx === "web") {
+        // Shockwave + Spider-Web Constellation
+        fxItems.push({ type: "ripple", x, y, r: 5, maxR: isTap ? 210 : 110, alpha: 1 });
+        if (isTap) {
+          const spokes = 8, rings = 3, nodes = [];
+          for (let r = 1; r <= rings; r++) {
+            for (let s = 0; s < spokes; s++) {
+              nodes.push({
+                a: (s / spokes) * Math.PI * 2 + (r % 2) * 0.25 + (Math.random() - 0.5) * 0.15,
+                f: r / rings
+              });
+            }
+          }
+          fxItems.push({ type: "web", x, y, r: 8, maxR: 150, alpha: 1, spokes, rings, nodes });
+        }
+      } else if (currentFx === "petals") {
+        const count = isTap ? 18 : 4;
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = (isTap ? 2 : 1) + Math.random() * 5;
+          fxItems.push({
+            type: "petal",
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 2,
+            size: 6 + Math.random() * 6,
+            rot: Math.random() * 6.28,
+            vRot: (Math.random() - 0.5) * 0.15,
+            flip: Math.random() * 6.28,
+            alpha: 1,
+            color: i % 2 === 0 ? "#ff2a6d" : "#ff85a2"
+          });
+        }
+      } else if (currentFx === "vortex") {
+        fxItems.push({ type: "ripple", x, y, r: 8, maxR: 120, alpha: 0.8 });
+      } else if (currentFx === "lightning") {
+        const bolts = isTap ? 6 : 2;
+        for (let b = 0; b < bolts; b++) {
+          const pts = [{ x, y }];
+          let cx = x, cy = y;
+          let angle = Math.random() * Math.PI * 2;
+          for (let seg = 0; seg < 6; seg++) {
+            angle += (Math.random() - 0.5) * 1.1;
+            cx += Math.cos(angle) * (16 + Math.random() * 14);
+            cy += Math.sin(angle) * (16 + Math.random() * 14);
+            pts.push({ x: cx, y: cy });
+          }
+          fxItems.push({ type: "bolt", pts, alpha: 1 });
+        }
+      } else if (currentFx === "bubbles") {
+        const count = isTap ? 12 : 3;
+        for (let i = 0; i < count; i++) {
+          fxItems.push({
+            type: "bubble",
+            x: x + (Math.random() - 0.5) * 30,
+            y: y + (Math.random() - 0.5) * 30,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: -1.5 - Math.random() * 2.5,
+            r: 5 + Math.random() * 11,
+            alpha: 1
           });
         }
       }
     }
 
-    // 3D Gulab ki Pankhudiyan (Rose Petals)
-    function createPetal(x, y, isBurst = false) {
-      return {
-        x: x ?? Math.random() * W,
-        y: y ?? -20 - Math.random() * H * 0.4,
-        size: isBurst ? 7 + Math.random() * 6 : 6 + Math.random() * 7,
-        vx: isBurst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.8,
-        vy: isBurst ? -2 - Math.random() * 4.5 : 0.9 + Math.random() * 1.4,
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.08,
-        flip: Math.random() * Math.PI * 2,
-        vFlip: 0.04 + Math.random() * 0.06,
-        swayOffset: Math.random() * 100,
-        alpha: isBurst ? 1 : 0.65 + Math.random() * 0.35,
-        hue: 335 + Math.random() * 22,
-        isBurst
-      };
-    }
+    // Main 60FPS Render Loop
+    function render(now) {
+      const elapsed = (now - animStartTime) / 1000;
 
-    for (let i = 0; i < 36; i++) {
-      const p = createPetal();
-      p.y = Math.random() * H;
-      petals.push(p);
-    }
-
-    function drawRosePetal(p, t) {
-      ctx.save();
-      const swayX = p.isBurst ? 0 : Math.sin(t * 0.0018 + p.swayOffset) * 1.1;
-      ctx.translate(p.x + swayX, p.y);
-      ctx.rotate(p.rot);
-      const scaleY = Math.max(0.25, Math.abs(Math.cos(p.flip)));
-      ctx.scale(1, scaleY);
-
-      const s = p.size;
-      const grad = ctx.createRadialGradient(-s * 0.2, -s * 0.2, 1, 0, 0, s * 1.2);
-      grad.addColorStop(0, `hsla(${p.hue}, 100%, 76%, ${p.alpha})`);
-      grad.addColorStop(0.6, `hsla(${p.hue - 6}, 92%, 52%, ${p.alpha})`);
-      grad.addColorStop(1, `hsla(${p.hue - 14}, 95%, 28%, ${p.alpha * 0.9})`);
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -s);
-      ctx.bezierCurveTo(s * 0.95, -s * 0.7, s * 0.9, s * 0.6, 0, s);
-      ctx.bezierCurveTo(-s * 0.9, s * 0.6, -s * 0.95, -s * 0.7, 0, -s);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Web + Shockwave + Flower Burst Trigger
-    function triggerWebWaveEffect(x, y, fullBurst = true) {
-      if (fullBurst && navigator.vibrate) {
-        navigator.vibrate(25);
-      }
-
-      // 1. Liquid shockwave jo text letters ko hilayegi
-      ripples.push({
-        x,
-        y,
-        radius: 4,
-        maxRadius: fullBurst ? Math.max(W, H) * 0.55 : 130,
-        speed: fullBurst ? 7.5 : 5.5,
-        alpha: fullBurst ? 1 : 0.65
-      });
-
-      // 2. Web / Constellation glowing network effect
-      if (fullBurst) {
-        const nodes = [];
-        const rings = 3;
-        const spokes = 8;
-        for (let r = 1; r <= rings; r++) {
-          for (let s = 0; s < spokes; s++) {
-            const angle = (s / spokes) * Math.PI * 2 + (r % 2) * 0.22;
-            nodes.push({
-              angle,
-              distFactor: r / rings,
-              jitter: (Math.random() - 0.5) * 0.18
-            });
-          }
-        }
-        webBursts.push({
-          x,
-          y,
-          radius: 10,
-          maxRadius: 155,
-          alpha: 1,
-          nodes,
-          spokes,
-          rings
-        });
-      }
-
-      // 3. Gulab ki pankhudiyon ka burst
-      const burstCount = fullBurst ? 14 : 3;
-      for (let i = 0; i < burstCount; i++) {
-        petals.push(createPetal(x, y, true));
-      }
-    }
-
-    function drawWebBurst(wb) {
-      ctx.save();
-      ctx.strokeStyle = `rgba(255, 110, 160, ${wb.alpha * 0.75})`;
-      ctx.shadowColor = "rgba(255, 50, 120, 0.9)";
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = 1.1;
-
-      const pts = wb.nodes.map((n) => {
-        const r = wb.radius * n.distFactor;
-        const a = n.angle + n.jitter;
-        return {
-          x: wb.x + Math.cos(a) * r,
-          y: wb.y + Math.sin(a) * r
-        };
-      });
-
-      // Radial web threads
-      for (let s = 0; s < wb.spokes; s++) {
-        ctx.beginPath();
-        ctx.moveTo(wb.x, wb.y);
-        for (let r = 0; r < wb.rings; r++) {
-          const p = pts[r * wb.spokes + s];
-          ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      // Circular web rings
-      for (let r = 0; r < wb.rings; r++) {
-        ctx.beginPath();
-        for (let s = 0; s <= wb.spokes; s++) {
-          const p = pts[r * wb.spokes + (s % wb.spokes)];
-          if (s === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      // Glowing web nodes
-      ctx.fillStyle = `rgba(255, 225, 240, ${wb.alpha})`;
-      for (const p of pts) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // Main 60fps Animation Loop
-    function animate(now) {
-      const elapsed = (now - startTime) / 1000;
-      const introProgress = Math.min(1, elapsed / 1.7);
-
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#030005";
       ctx.fillRect(0, 0, W, H);
 
-      // Update ripples & push text cells
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
-        rp.radius += rp.speed;
-        rp.alpha = Math.max(0, 1 - rp.radius / rp.maxRadius);
-
-        for (let j = 0; j < cells.length; j++) {
-          const c = cells[j];
-          const dx = c.x - rp.x;
-          const dy = c.y - rp.y;
-          const dist = Math.hypot(dx, dy);
-          const band = Math.abs(dist - rp.radius);
-
-          if (band < 28 && dist > 1) {
-            const force = (1 - band / 28) * rp.alpha * 3.2;
-            c.vx += (dx / dist) * force;
-            c.vy += (dy / dist) * force;
-            c.energy = Math.min(1, c.energy + (1 - band / 28) * rp.alpha * 0.85);
-          }
-        }
-
-        if (rp.alpha <= 0.01) {
-          ripples.splice(i, 1);
-        }
+      // 1. Background soft falling rose petals
+      for (const bp of bgPetals) {
+        bp.y += bp.vy;
+        bp.x += Math.sin(elapsed * 1.5 + bp.sway) * 0.45;
+        bp.rot += bp.vRot;
+        bp.flip += 0.04;
+        if (bp.y > H + 20) { bp.y = -20; bp.x = Math.random() * W; }
+        drawPetalShape(bp.x, bp.y, bp.size, bp.rot, bp.flip, "#c9184a", 0.38);
       }
 
-      // Draw glowing "I LOVE YOU" text mosaic
-      const baseFontSize = W < 400 ? 7.4 : 8.2;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      // 2. Update & Draw Portrait Particles
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
 
-      for (let i = 0; i < cells.length; i++) {
-        const c = cells[i];
-
-        // Intro reveal sweep
-        if (c.normY > introProgress) continue;
-        const edgeBoost = Math.max(0, 1 - Math.abs(c.normY - introProgress) * 14);
-
-        // Spring physics wapasi apni jagah aane ke liye
-        c.vx += -c.ox * 0.14;
-        c.vy += -c.oy * 0.14;
-        c.vx *= 0.8;
-        c.vy *= 0.8;
-        c.ox += c.vx;
-        c.oy += c.vy;
-        c.energy *= 0.92;
-
-        // Continuous heartbeat shimmer wave across portrait
-        const shimmer = (Math.sin(elapsed * 2.4 - c.wavePhase) * 0.5 + 0.5) * 0.22;
-        const totalEnergy = Math.min(1.4, c.lum + shimmer * c.lum + c.energy + edgeBoost * 0.7);
-
-        const alpha = Math.min(1, 0.09 + totalEnergy * 0.95);
-        const boostR = Math.min(255, Math.round(c.r + (c.energy + edgeBoost) * 120));
-        const boostG = Math.min(255, Math.round(c.g + (c.energy + edgeBoost) * 70));
-        const boostB = Math.min(255, Math.round(c.b + (c.energy + edgeBoost) * 110));
-
-        const scale = 1 + c.energy * 0.45 + edgeBoost * 0.25;
-        ctx.font = `900 ${(baseFontSize * scale).toFixed(1)}px 'Courier New', monospace`;
-        ctx.fillStyle = `rgba(${boostR}, ${boostG}, ${boostB}, ${alpha.toFixed(3)})`;
-
-        ctx.fillText(c.char, c.x + c.ox, c.y + c.oy);
-      }
-
-      // Draw expanding liquid rings
-      for (const rp of ripples) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 85, 145, ${rp.alpha * 0.65})`;
-        ctx.lineWidth = 2;
-        ctx.shadowColor = "rgba(255, 50, 120, 0.9)";
-        ctx.shadowBlur = 12;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Update & draw web bursts
-      for (let i = webBursts.length - 1; i >= 0; i--) {
-        const wb = webBursts[i];
-        wb.radius += (wb.maxRadius - wb.radius) * 0.14;
-        wb.alpha -= 0.024;
-        if (wb.alpha <= 0) {
-          webBursts.splice(i, 1);
+        if (currentAnim === "rose" && elapsed < 2.1) {
+          // Stage 1: Rose blooms & rotates smoothly
+          const bloom = Math.min(1, elapsed / 1.4);
+          const ease = 1 - Math.pow(1 - bloom, 3);
+          const rot = elapsed * 0.75;
+          const dx = p.sx - W / 2;
+          const dy = p.sy - H * 0.44;
+          const rx = dx * Math.cos(rot) - dy * Math.sin(rot);
+          const ry = dx * Math.sin(rot) + dy * Math.cos(rot);
+          p.x = W / 2 + rx * ease;
+          p.y = H * 0.44 + ry * ease;
+        } else if (currentAnim === "heart" && elapsed < 1.8) {
+          // Stage 1: Beating heart nebula
+          const beat = 1 + Math.sin(elapsed * 8) * 0.07;
+          p.x = W / 2 + (p.sx - W / 2) * beat;
+          p.y = H * 0.44 + (p.sy - H * 0.44) * beat;
+        } else if (currentAnim === "firework" && elapsed < 0.85) {
+          // Stage 1: Firework explosion physics
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.vx *= 0.96;
         } else {
-          drawWebBurst(wb);
-        }
-      }
+          // Stage 2: Morph smoothly into Her Face!
+          const pull = 0.085;
+          p.vx += (p.tx - p.x) * pull;
+          p.vy += (p.ty - p.y) * pull;
 
-      // Update & draw 3D rose petals
-      for (let i = petals.length - 1; i >= 0; i--) {
-        const p = petals[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        p.flip += p.vFlip;
-
-        if (p.isBurst) {
-          p.vy += 0.11; // Gravity for burst petals
-          p.vx *= 0.98;
-          p.alpha -= 0.015;
-          if (p.alpha <= 0 || p.y > H + 30) {
-            petals.splice(i, 1);
-            continue;
+          // Magnetic Heart Vortex interaction when finger held down
+          if (pointer.down && currentFx === "vortex") {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130 && dist > 1) {
+              const force = (1 - dist / 130) * 6.5;
+              p.vx += (-dy / dist) * force - (dx / dist) * 1.5;
+              p.vy += (dx / dist) * force - (dy / dist) * 1.5;
+            }
           }
-        } else if (p.y > H + 25) {
-          petals[i] = createPetal();
+
+          p.vx *= 0.78;
+          p.vy *= 0.78;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Smooth color transition from Rose/Heart/Firework to real face color
+          p.cr += (p.tr - p.cr) * 0.07;
+          p.cg += (p.tg - p.cg) * 0.07;
+          p.cb += (p.tb - p.cb) * 0.07;
         }
 
-        drawRosePetal(p, now);
+        const r = Math.round(p.cr);
+        const g = Math.round(p.cg);
+        const b = Math.round(p.cb);
+        const color = `rgb(${r},${g},${b})`;
+
+        // Render particle shape based on chosen Animation mode
+        if (currentAnim === "rose" && elapsed < 2.2) {
+          drawPetalShape(p.x, p.y, p.size * 1.45, p.roseAngle + elapsed, elapsed * 2 + p.phase, color, 0.92);
+        } else if (currentAnim === "text") {
+          const wave = Math.sin(elapsed * 3.5 - p.ty * 0.03) * 0.5 + 0.5;
+          ctx.font = `900 ${(p.size * (1.85 + wave * 0.35)).toFixed(1)}px monospace`;
+          ctx.fillStyle = color;
+          ctx.fillText(p.char, p.x, p.y);
+        } else if (currentAnim === "butterfly") {
+          const flap = Math.abs(Math.sin(elapsed * 9 + p.phase));
+          drawMiniHeart(p.x, p.y, p.size * (0.9 + flap * 0.45), color);
+        } else {
+          // Crisp glowing dot / micro-petal forming HD portrait
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.88, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      requestAnimationFrame(animate);
+      // 3. Update & Draw Active Touch Effects
+      for (let i = fxItems.length - 1; i >= 0; i--) {
+        const fx = fxItems[i];
+
+        if (fx.type === "ripple") {
+          fx.r += 6.5;
+          fx.alpha = Math.max(0, 1 - fx.r / fx.maxR);
+
+          // Push face particles on ripple wave
+          for (let j = 0; j < particles.length; j++) {
+            const p = particles[j];
+            const dx = p.x - fx.x;
+            const dy = p.y - fx.y;
+            const d = Math.hypot(dx, dy);
+            if (Math.abs(d - fx.r) < 22 && d > 1) {
+              const push = (1 - Math.abs(d - fx.r) / 22) * fx.alpha * 3.5;
+              p.vx += (dx / d) * push;
+              p.vy += (dy / d) * push;
+            }
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 80, 150, ${fx.alpha * 0.75})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          if (fx.alpha <= 0.01) fxItems.splice(i, 1);
+        } else if (fx.type === "web") {
+          fx.r += (fx.maxR - fx.r) * 0.14;
+          fx.alpha -= 0.024;
+          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
+
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 110, 175, ${fx.alpha * 0.8})`;
+          ctx.lineWidth = 1.1;
+          const pts = fx.nodes.map((n) => ({
+            x: fx.x + Math.cos(n.a) * fx.r * n.f,
+            y: fx.y + Math.sin(n.a) * fx.r * n.f
+          }));
+
+          for (let s = 0; s < fx.spokes; s++) {
+            ctx.beginPath();
+            ctx.moveTo(fx.x, fx.y);
+            for (let r = 0; r < fx.rings; r++) {
+              const pt = pts[r * fx.spokes + s];
+              ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          }
+          for (let r = 0; r < fx.rings; r++) {
+            ctx.beginPath();
+            for (let s = 0; s <= fx.spokes; s++) {
+              const pt = pts[r * fx.spokes + (s % fx.spokes)];
+              s === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (fx.type === "petal") {
+          fx.x += fx.vx;
+          fx.y += fx.vy;
+          fx.vy += 0.12;
+          fx.rot += fx.vRot;
+          fx.flip += 0.08;
+          fx.alpha -= 0.016;
+          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
+          drawPetalShape(fx.x, fx.y, fx.size, fx.rot, fx.flip, fx.color, fx.alpha);
+        } else if (fx.type === "bolt") {
+          fx.alpha -= 0.045;
+          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 160, 230, ${fx.alpha})`;
+          ctx.shadowColor = "#ff2a6d";
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          fx.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+          ctx.restore();
+        } else if (fx.type === "bubble") {
+          fx.x += fx.vx;
+          fx.y += fx.vy;
+          fx.alpha -= 0.016;
+          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 150, 200, ${fx.alpha})`;
+          ctx.fillStyle = `rgba(255, 80, 140, ${fx.alpha * 0.2})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      requestAnimationFrame(render);
     }
 
-    // Touch & Click Events (2-finger pinch zoom ko disturb kiye bina)
+    // Pointer Events (2-finger pinch zoom safe)
     window.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 1) {
-        isPinching = true;
-      }
+      if (e.touches.length > 1) pointer.pinching = true;
     }, { passive: true });
-
     window.addEventListener("touchend", () => {
-      setTimeout(() => { isPinching = false; }, 120);
+      setTimeout(() => { pointer.pinching = false; }, 120);
     }, { passive: true });
 
-    window.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary || isPinching) return;
-      isPointerDown = true;
-      triggerWebWaveEffect(e.clientX, e.clientY, true);
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || pointer.pinching) return;
+      pointer.down = true;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      triggerTouchEffect(e.clientX, e.clientY, true);
     });
 
-    window.addEventListener("pointermove", (e) => {
-      if (!isPointerDown || !e.isPrimary || isPinching) return;
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointer.down || !e.isPrimary || pointer.pinching) return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
       const now = performance.now();
-      if (now - lastSwipeTime > 55) {
-        lastSwipeTime = now;
-        triggerWebWaveEffect(e.clientX, e.clientY, false);
+      if (now - lastMoveFx > 55) {
+        lastMoveFx = now;
+        triggerTouchEffect(e.clientX, e.clientY, false);
       }
     });
 
     window.addEventListener("pointerup", () => {
-      isPointerDown = false;
+      pointer.down = false;
     });
 
     window.addEventListener("resize", () => {
-      buildTextPortrait();
+      if (loadedImg) initParticles();
     });
 
-    requestAnimationFrame(animate);
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>
