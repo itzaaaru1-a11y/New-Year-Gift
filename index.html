@@ -2,788 +2,363 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>For You ❤️</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>A Little World Made For You ❤️</title>
 
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      min-height: 100vh;
-      background: #030005;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      touch-action: pinch-zoom;
-    }
+  <!-- Luxury Romantic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100dvh;
-    }
-
-    /* Top Floating Controls */
-    .top-bar {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 30;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-    }
-
-    .top-bar.hidden, .bottom-dock.hidden {
-      opacity: 0;
-      pointer-events: none !important;
-    }
-
-    .pill-btn {
-      pointer-events: auto;
-      background: rgba(20, 8, 18, 0.65);
-      border: 1px solid rgba(255, 95, 145, 0.35);
-      color: #ffd6e4;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 999px;
-      backdrop-filter: blur(10px);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-      transition: transform 0.15s, background 0.2s;
-    }
-
-    .pill-btn:active {
-      transform: scale(0.93);
-    }
-
-    #eyeToggle {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 40;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(20, 8, 18, 0.55);
-      border: 1px solid rgba(255, 95, 145, 0.3);
-      color: #fff;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(8px);
-      cursor: pointer;
-    }
-
-    /* Bottom Dock for 5 Animations & 5 Touch Effects */
-    .bottom-dock {
-      position: fixed;
-      bottom: 14px;
-      left: 10px;
-      right: 10px;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
-      transition: opacity 0.35s ease;
-    }
-
-    .scroll-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      max-width: 100%;
-      padding: 4px 6px;
-      scrollbar-width: none;
-      background: rgba(15, 5, 14, 0.62);
-      border: 1px solid rgba(255, 80, 135, 0.22);
-      border-radius: 999px;
-      backdrop-filter: blur(10px);
-    }
-
-    .scroll-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chip {
-      border: none;
-      background: transparent;
-      color: rgba(255, 220, 232, 0.72);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .chip.active {
-      background: linear-gradient(135deg, #ff2a6d, #ff6b9d);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(255, 42, 109, 0.65);
-    }
-
-    .chip.fx-chip.active {
-      background: linear-gradient(135deg, #8a2be2, #ff2a6d);
-      box-shadow: 0 0 12px rgba(180, 50, 220, 0.65);
-    }
-
-    /* Missing Photo Prompt */
-    #uploadPrompt {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 50;
-      background: linear-gradient(135deg, #ff2a6d, #ff5e8e);
-      color: #fff;
-      border: none;
-      padding: 15px 24px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 700;
-      box-shadow: 0 0 30px rgba(255, 42, 109, 0.8);
-      cursor: pointer;
-      display: none;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <canvas id="canvas"></canvas>
-
-  <div class="top-bar" id="topBar" style="padding-right: 42px;">
-    <button class="pill-btn" id="replayBtn">🔄 Replay</button>
-    <button class="pill-btn" id="photoBtn">📷 Photo</button>
-  </div>
-  <button id="eyeToggle" title="Hide/Show Buttons for Reel Recording">👁️</button>
-
-  <button id="uploadPrompt">📷 Tap to Select Her Photo</button>
-  <input type="file" id="fileInput" accept="image/*" hidden />
-
-  <div class="bottom-dock" id="bottomDock">
-    <!-- 5 Portrait Animations -->
-    <div class="scroll-row" id="animRow">
-      <button class="chip active" data-anim="rose">🌹 Rose Morph</button>
-      <button class="chip" data-anim="text">💌 I Love You</button>
-      <button class="chip" data-anim="heart">💖 Heart Galaxy</button>
-      <button class="chip" data-anim="butterfly">🦋 Butterflies</button>
-      <button class="chip" data-anim="firework">🎆 Fireworks</button>
-    </div>
-
-    <!-- 5 Touch / Click Effects -->
-    <div class="scroll-row" id="fxRow">
-      <button class="chip fx-chip active" data-fx="web">🕸️ Web Wave</button>
-      <button class="chip fx-chip" data-fx="petals">🌸 Petal Burst</button>
-      <button class="chip fx-chip" data-fx="vortex">🧲 Heart Magnet</button>
-      <button class="chip fx-chip" data-fx="lightning">⚡ Neon Sparks</button>
-      <button class="chip fx-chip" data-fx="bubbles">🫧 Love Bubbles</button>
-    </div>
+  <!-- Elegant Loading Screen -->
+  <div id="loader" class="loader">
+    <div class="loader-heart">❤️</div>
+    <p class="loader-text">Preparing your little universe...</p>
   </div>
 
-  <script>
-    const PHRASE = "ILOVEYOU♥";
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d", { alpha: false });
+  <!-- Ambient Floating Particles, Petals & Touch Effects Canvas -->
+  <canvas id="ambientCanvas"></canvas>
 
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  <!-- Dedicated Fireworks & Finale Canvas -->
+  <canvas id="fxCanvas"></canvas>
 
-    let particles = [];
-    let bgPetals = [];
-    let fxItems = []; // ripples, webs, burst petals, lightning, bubbles
-    let loadedImg = null;
+  <!-- Top Luxury HUD (Hidden on Scene 1 until opened) -->
+  <header class="hud hidden" id="hud">
+    <div class="hud-left">
+      <button class="icon-pill" id="chaptersBtn" aria-label="Chapters">
+        <span class="step-badge" id="stepCounter">01 / 10</span>
+        <span class="chapters-label">Chapters ▾</span>
+      </button>
+    </div>
 
-    let currentAnim = "rose";     // rose | text | heart | butterfly | firework
-    let currentFx = "web";        // web | petals | vortex | lightning | bubbles
-    let animStartTime = performance.now();
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
 
-    let pointer = { x: W / 2, y: H / 2, down: false, pinching: false };
-    let lastMoveFx = 0;
+    <div class="hud-right">
+      <button class="icon-circle" id="uploadPhotoBtn" title="Test with your own photo" aria-label="Upload Photo">📷</button>
+      <button class="icon-circle" id="soundToggleBtn" title="Mute / Unmute Music" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </header>
 
-    // Load default photo.jpg
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      loadedImg = img;
-      document.getElementById("uploadPrompt").style.display = "none";
-      initParticles();
-    };
-    img.onerror = () => {
-      document.getElementById("uploadPrompt").style.display = "block";
-    };
-    img.src = "photo.jpg";
+  <input type="file" id="quickPhotoInput" accept="image/*" hidden />
 
-    // File Picker
-    const fileInput = document.getElementById("fileInput");
-    document.getElementById("photoBtn").onclick = () => fileInput.click();
-    document.getElementById("uploadPrompt").onclick = () => fileInput.click();
-    fileInput.onchange = (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => { img.src = ev.target.result; };
-      reader.readAsDataURL(f);
-    };
+  <!-- Chapter Quick-Jump Drawer -->
+  <aside class="chapter-drawer" id="chapterDrawer">
+    <div class="drawer-card">
+      <div class="drawer-header">
+        <h3>Our Story Chapters</h3>
+        <button class="close-drawer" id="closeDrawerBtn">✕</button>
+      </div>
+      <div class="chapter-list" id="chapterList"></div>
+    </div>
+  </aside>
 
-    // Hide/Show UI for clean reel recording
-    let uiHidden = false;
-    document.getElementById("eyeToggle").onclick = () => {
-      uiHidden = !uiHidden;
-      document.getElementById("topBar").classList.toggle("hidden", uiHidden);
-      document.getElementById("bottomDock").classList.toggle("hidden", uiHidden);
-    };
+  <!-- Main Interactive Stage (10 Cinematic Experiences) -->
+  <main id="stage" class="stage">
 
-    // Replay current animation
-    document.getElementById("replayBtn").onclick = () => {
-      resetAnimationState();
-    };
+    <!-- SCENE 1: THE SECRET ENTRY -->
+    <section class="scene active" id="scene-1" data-title="1. The Secret Entry">
+      <div class="entry-halo"></div>
+      <div class="glass-card hero-card">
+        <span class="gold-eyebrow" id="entryDateBadge">✨ A Private Experience ✨</span>
+        <h1 class="luxury-title shimmer-text" id="entrySubtitle">
+          Someone has created a little universe just for you...
+        </h1>
+        <p class="soft-sub">Turn up your volume &amp; tap below when you're ready.</p>
+        <button class="btn-luxury pulse-glow" id="openSurpriseBtn">
+          <span id="entryBtnLabel">Open Your Surprise ❤️</span>
+        </button>
+      </div>
+    </section>
 
-    // Switch 5 Animations
-    document.querySelectorAll("#animRow .chip").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#animRow .chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentAnim = btn.dataset.anim;
-        resetAnimationState();
-      };
-    });
+    <!-- SCENE 2: THE MAGICAL BLOOMING ROSE -->
+    <section class="scene" id="scene-2" data-title="2. The Blooming Rose">
+      <div class="scene-inner center-col">
+        <span class="gold-eyebrow">Tap the rose to awaken it</span>
 
-    // Switch 5 Touch Effects
-    document.querySelectorAll("#fxRow .chip").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#fxRow .chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFx = btn.dataset.fx;
-        triggerTouchEffect(W / 2, H / 2, true);
-      };
-    });
+        <div class="rose-viewport" id="roseViewport">
+          <div class="rose-spotlight"></div>
+          <div class="rose-stage" id="roseStage" role="button" tabindex="0" aria-label="Bloom the Red Rose">
+            <!-- Stem & Leaves -->
+            <div class="rose-stem"></div>
+            <div class="rose-leaf leaf-left"></div>
+            <div class="rose-leaf leaf-right"></div>
 
-    // Sample Photo into Pure Particles (NO background photo drawn!)
-    function initParticles() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            <!-- 3D Layered Sculpted Velvet Petals -->
+            <div class="rose-head">
+              <div class="golden-core"></div>
+              <!-- Outer Ring -->
+              <div class="petal p-outer" style="--i:0;"></div>
+              <div class="petal p-outer" style="--i:1;"></div>
+              <div class="petal p-outer" style="--i:2;"></div>
+              <div class="petal p-outer" style="--i:3;"></div>
+              <div class="petal p-outer" style="--i:4;"></div>
+              <div class="petal p-outer" style="--i:5;"></div>
+              <!-- Middle Ring -->
+              <div class="petal p-mid" style="--i:0;"></div>
+              <div class="petal p-mid" style="--i:1;"></div>
+              <div class="petal p-mid" style="--i:2;"></div>
+              <div class="petal p-mid" style="--i:3;"></div>
+              <div class="petal p-mid" style="--i:4;"></div>
+              <!-- Inner Bud -->
+              <div class="petal p-inner" style="--i:0;"></div>
+              <div class="petal p-inner" style="--i:1;"></div>
+              <div class="petal p-inner" style="--i:2;"></div>
+              <div class="petal p-inner" style="--i:3;"></div>
+            </div>
+          </div>
+        </div>
 
-      if (!loadedImg) return;
+        <div class="rose-reveal-box" id="roseRevealBox">
+          <p class="romantic-quote" id="roseQuoteText">Every beautiful thing reminds me of you.</p>
+          <button class="btn-luxury" data-next="3">See What It Reveals ❤️ →</button>
+        </div>
+      </div>
+    </section>
 
-      const frameW = Math.min(W * 0.94, 430);
-      const frameH = H * 0.78;
-      const frameX = (W - frameW) / 2;
-      const frameY = H * 0.07;
+    <!-- SCENE 3: HER PHOTO REVEAL -->
+    <section class="scene" id="scene-3" data-title="3. Her Photo Reveal">
+      <div class="scene-inner center-col">
+        <span class="gold-eyebrow">Made of a thousand little "I Love You"s</span>
 
-      const off = document.createElement("canvas");
-      off.width = Math.floor(frameW);
-      off.height = Math.floor(frameH);
-      const octx = off.getContext("2d");
+        <div class="heart-portrait-stage">
+          <div class="heart-aura"></div>
+          <!-- SVG Golden Heart Frame + Clipped HD Photo + Particle Morph Canvas -->
+          <div class="heart-frame-box" id="heartFrameBox">
+            <canvas id="portraitCanvas"></canvas>
+            <svg class="golden-heart-svg" viewBox="0 0 320 300" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff2cc" />
+                  <stop offset="45%" stop-color="#f5d08a" />
+                  <stop offset="100%" stop-color="#c9933b" />
+                </linearGradient>
+                <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <path
+                d="M160 278 C160 278 24 192 24 96 C24 48 62 16 104 16 C132 16 150 32 160 50 C170 32 188 16 216 16 C258 16 296 48 296 96 C296 192 160 278 160 278 Z"
+                fill="none"
+                stroke="url(#goldGrad)"
+                stroke-width="4"
+                filter="url(#goldGlow)"
+              />
+            </svg>
+          </div>
+        </div>
 
-      const imgRatio = loadedImg.width / loadedImg.height;
-      const boxRatio = frameW / frameH;
-      let dw, dh, ox, oy;
-      if (imgRatio > boxRatio) {
-        dh = frameH;
-        dw = frameH * imgRatio;
-        ox = (frameW - dw) / 2;
-        oy = 0;
-      } else {
-        dw = frameW;
-        dh = frameW / imgRatio;
-        ox = 0;
-        oy = (frameH - dh) * 0.2;
-      }
+        <p class="romantic-quote small-top" id="photoRevealCaption">
+          Out of billions of people, my favourite person is YOU. ❤️
+        </p>
 
-      octx.drawImage(loadedImg, ox, oy, dw, dh);
-      const data = octx.getImageData(0, 0, off.width, off.height).data;
+        <div class="btn-row">
+          <button class="btn-ghost" id="replayMorphBtn">✨ Replay Magic</button>
+          <button class="btn-luxury" data-next="4">Read Your Letter 💌 →</button>
+        </div>
+      </div>
+    </section>
 
-      // Grid spacing tuned for 60fps mobile performance + sharp face details
-      const step = W < 400 ? 6 : 6.8;
-      const cols = Math.floor(off.width / step);
-      const rows = Math.floor(off.height / step);
+    <!-- SCENE 4: THE LOVE LETTER -->
+    <section class="scene" id="scene-4" data-title="4. The Love Letter">
+      <div class="scene-inner center-col">
+        <!-- Envelope View -->
+        <div class="envelope-wrapper" id="envelopeWrapper">
+          <div class="luxury-envelope" id="luxuryEnvelope">
+            <div class="env-back"></div>
+            <div class="env-letter-preview">For You ❤️</div>
+            <div class="env-front"></div>
+            <div class="env-flap"></div>
+            <div class="wax-seal">❤️</div>
+          </div>
+          <button class="btn-luxury" id="openLetterBtn">Open Your Letter 💌</button>
+        </div>
 
-      particles = [];
-      let idxChar = 0;
+        <!-- Opened Parchment Letter Card -->
+        <div class="letter-paper hidden" id="letterPaper">
+          <div class="letter-scroll" id="letterScroll">
+            <p class="handwritten-body" id="typedLetterText"></p>
+          </div>
+          <div class="letter-actions">
+            <button class="btn-ghost small" id="skipTypingBtn">Show Full Letter</button>
+            <button class="btn-luxury" data-next="5">Our Memories 📸 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const px = Math.floor(c * step + step / 2);
-          const py = Math.floor(r * step + step / 2);
-          const i = (py * off.width + px) * 4;
+    <!-- SCENE 5: OUR LOVE GALLERY -->
+    <section class="scene" id="scene-5" data-title="5. Our Love Gallery">
+      <div class="scene-inner center-col">
+        <span class="gold-eyebrow">Snapshots of My Favourite Person</span>
+        <h2 class="section-heading">Our Love Gallery 📸</h2>
+        <p class="soft-sub">Tap any Polaroid to view full screen</p>
 
-          const red = data[i];
-          const green = data[i + 1];
-          const blue = data[i + 2];
-          const lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+        <div class="polaroid-grid" id="polaroidGrid"></div>
 
-          // Skip pure black background pixels so face floats cleanly
-          if (lum < 0.07) continue;
+        <button class="btn-luxury" data-next="6">Play a Love Game 🎮 →</button>
+      </div>
+    </section>
 
-          // Boost contrast slightly for crisp facial features
-          const boost = Math.min(1.25, 0.85 + lum * 0.45);
-          const tr = Math.min(255, Math.round(red * boost));
-          const tg = Math.min(255, Math.round(green * boost));
-          const tb = Math.min(255, Math.round(blue * boost));
+    <!-- SCENE 6: CATCH MY LOVE GAME -->
+    <section class="scene" id="scene-6" data-title="6. Catch My Love Game">
+      <div class="scene-inner center-col">
+        <div class="game-header-bar">
+          <div class="stat-pill">⏳ <span id="gameTimer">30</span>s</div>
+          <h2 class="section-heading compact">Catch My Love ❤️</h2>
+          <div class="stat-pill">💖 <span id="gameScore">0</span></div>
+        </div>
 
-          particles.push({
-            tx: frameX + px,
-            ty: frameY + py,
-            x: W / 2,
-            y: H / 2,
-            vx: 0,
-            vy: 0,
-            tr, tg, tb,
-            cr: 255, cg: 30, cb: 90,
-            lum,
-            size: (step * 0.52) * (0.65 + lum * 0.55),
-            char: PHRASE[idxChar++ % PHRASE.length],
-            phase: Math.random() * Math.PI * 2,
-            delay: (r / rows) * 0.65 + Math.random() * 0.25,
-            // Start coordinates for morphs
-            sx: W / 2,
-            sy: H / 2,
-            roseAngle: Math.random() * Math.PI * 2,
-            roseLayer: Math.floor(Math.random() * 5),
-            heartT: Math.random() * Math.PI * 2,
-            fwAngle: Math.random() * Math.PI * 2,
-            fwSpeed: 2 + Math.random() * 8
-          });
-        }
-      }
+        <div class="game-arena" id="gameArena">
+          <div class="game-start-overlay" id="gameStartOverlay">
+            <p class="game-instructions">
+              Catch as many floating hearts as you can in 30 seconds!<br />
+              <span>💖 = 1 pt &nbsp;•&nbsp; 💛 = 3 pts &nbsp;•&nbsp; 💝 = 5 pts</span>
+            </p>
+            <button class="btn-luxury" id="startGameBtn">Start Catching ❤️ 🎮</button>
+          </div>
 
-      resetAnimationState();
-    }
+          <div class="game-end-overlay hidden" id="gameEndOverlay">
+            <div class="final-score-badge">Final Score: <span id="finalGameScore">0</span></div>
+            <p class="game-result-msg" id="gameResultMsg"></p>
+            <div class="btn-row">
+              <button class="btn-ghost" id="replayGameBtn">🔄 Play Again</button>
+              <button class="btn-luxury" data-next="7">Next Surprise ♾️ →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    function resetAnimationState() {
-      animStartTime = performance.now();
-      const cx = W / 2;
-      const cy = H * 0.44;
+    <!-- SCENE 7: HOW MUCH DO I LOVE YOU? -->
+    <section class="scene" id="scene-7" data-title="7. Infinity Love Meter">
+      <div class="scene-inner center-col">
+        <div class="glass-card infinity-card">
+          <div class="infinity-svg-wrap">
+            <svg class="infinity-svg" viewBox="0 0 260 120">
+              <defs>
+                <linearGradient id="infGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ff2a6d" />
+                  <stop offset="50%" stop-color="#f5d08a" />
+                  <stop offset="100%" stop-color="#ff758f" />
+                </linearGradient>
+              </defs>
+              <path
+                class="inf-bg"
+                d="M65,30 C30,30 15,60 35,82 C55,104 95,88 130,60 C165,32 205,16 225,38 C245,60 230,90 195,90 C165,90 145,72 130,60 C115,48 95,30 65,30 Z"
+              />
+              <path
+                class="inf-glow"
+                d="M65,30 C30,30 15,60 35,82 C55,104 95,88 130,60 C165,32 205,16 225,38 C245,60 230,90 195,90 C165,90 145,72 130,60 C115,48 95,30 65,30 Z"
+              />
+            </svg>
+          </div>
 
-      particles.forEach((p, idx) => {
-        p.vx = 0;
-        p.vy = 0;
+          <p class="calc-status" id="calcStatusText">Trying to calculate how much I love you...</p>
+          <div class="love-counter" id="loveCounter">0%</div>
 
-        if (currentAnim === "rose") {
-          // Arrange into a 3D layered blooming rose at center
-          const k = 5;
-          const theta = p.roseAngle;
-          const layerScale = 0.25 + (p.roseLayer / 4) * 0.75;
-          const maxR = Math.min(W, H) * 0.26 * layerScale;
-          const r = maxR * (0.35 + 0.65 * Math.abs(Math.cos(k * theta + p.roseLayer * 0.6)));
-          p.sx = cx + Math.cos(theta) * r;
-          p.sy = cy + Math.sin(theta) * r;
-          p.x = cx;
-          p.y = cy;
-          p.cr = 255;
-          p.cg = 20 + p.roseLayer * 18;
-          p.cb = 75 + p.roseLayer * 15;
-        } else if (currentAnim === "heart") {
-          // Giant parametric heart nebula
-          const t = p.heartT;
-          const scale = Math.min(W, H) * 0.019;
-          const hx = 16 * Math.pow(Math.sin(t), 3);
-          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-          const spread = 0.85 + Math.random() * 0.3;
-          p.sx = cx + hx * scale * spread;
-          p.sy = cy + hy * scale * spread;
-          p.x = p.sx;
-          p.y = p.sy;
-          p.cr = 255;
-          p.cg = 50;
-          p.cb = 140;
-        } else if (currentAnim === "butterfly") {
-          // Fly in from outer screen edges
-          const side = idx % 4;
-          p.sx = side === 0 ? -30 : side === 1 ? W + 30 : Math.random() * W;
-          p.sy = side === 2 ? -30 : side === 3 ? H + 30 : Math.random() * H;
-          p.x = p.sx;
-          p.y = p.sy;
-          p.cr = 255;
-          p.cg = 180;
-          p.cb = 220;
-        } else if (currentAnim === "firework") {
-          // Launch from bottom and burst
-          p.sx = cx;
-          p.sy = H * 0.85;
-          p.x = cx;
-          p.y = H * 0.38;
-          p.vx = Math.cos(p.fwAngle) * p.fwSpeed;
-          p.vy = Math.sin(p.fwAngle) * p.fwSpeed - 2;
-          p.cr = 255;
-          p.cg = 215;
-          p.cb = 90;
-        } else {
-          // Text Matrix rain-in
-          p.sx = p.tx;
-          p.sy = p.ty - H * 0.6;
-          p.x = p.sx;
-          p.y = p.sy;
-          p.cr = p.tr;
-          p.cg = p.tg;
-          p.cb = p.tb;
-        }
-      });
-    }
+          <div class="error-404-box hidden" id="error404Box">
+            <span class="error-tag">OVERFLOW ERROR 404</span>
+            <p class="romantic-quote">
+              Error 404: No number is big enough to measure my love for you.
+            </p>
+            <button class="btn-luxury" data-next="8">Take The Love Quiz 💕 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    // Ambient falling 3D rose petals in background
-    for (let i = 0; i < 22; i++) {
-      bgPetals.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        size: 5 + Math.random() * 6,
-        vy: 0.7 + Math.random() * 1.1,
-        rot: Math.random() * 6.28,
-        vRot: (Math.random() - 0.5) * 0.06,
-        flip: Math.random() * 6.28,
-        sway: Math.random() * 10
-      });
-    }
+    <!-- SCENE 8: THE LOVE QUIZ -->
+    <section class="scene" id="scene-8" data-title="8. The Love Quiz">
+      <div class="scene-inner center-col">
+        <span class="gold-eyebrow" id="quizProgressBadge">Question 1 of 5</span>
+        <div class="glass-card quiz-card" id="quizCard">
+          <h2 class="quiz-question" id="quizQuestionText"></h2>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback hidden" id="quizFeedback"></div>
+          <button class="btn-luxury hidden" id="nextQuizBtn">Next Question 💕 →</button>
+        </div>
+      </div>
+    </section>
 
-    function drawPetalShape(x, y, size, rot, flip, color, alpha = 0.85) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(flip))));
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, -size);
-      ctx.bezierCurveTo(size * 0.9, -size * 0.6, size * 0.85, size * 0.6, 0, size);
-      ctx.bezierCurveTo(-size * 0.85, size * 0.6, -size * 0.9, -size * 0.6, 0, -size);
-      ctx.fill();
-      ctx.restore();
-    }
+    <!-- SCENE 9: OUR FUTURE TOGETHER -->
+    <section class="scene" id="scene-9" data-title="9. Our Future Together">
+      <div class="scene-inner center-col">
+        <span class="gold-eyebrow">What Awaits Us</span>
+        <h2 class="section-heading">Our Future Together ✨</h2>
 
-    function drawMiniHeart(x, y, size, color) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x, y + size * 0.35);
-      ctx.bezierCurveTo(x - size, y - size * 0.5, x - size * 0.5, y - size * 1.1, x, y - size * 0.45);
-      ctx.bezierCurveTo(x + size * 0.5, y - size * 1.1, x + size, y - size * 0.5, x, y + size * 0.35);
-      ctx.fill();
-    }
+        <div class="timeline-scroll">
+          <div class="timeline-container" id="timelineContainer"></div>
+        </div>
 
-    // 5 Touch/Click Effect Spawner
-    function triggerTouchEffect(x, y, isTap = true) {
-      if (isTap && navigator.vibrate) navigator.vibrate(20);
+        <p class="romantic-quote compact-quote">To more beautiful chapters with you...</p>
+        <button class="btn-luxury" data-next="10">The Final Surprise 🎆 →</button>
+      </div>
+    </section>
 
-      if (currentFx === "web") {
-        // Shockwave + Spider-Web Constellation
-        fxItems.push({ type: "ripple", x, y, r: 5, maxR: isTap ? 210 : 110, alpha: 1 });
-        if (isTap) {
-          const spokes = 8, rings = 3, nodes = [];
-          for (let r = 1; r <= rings; r++) {
-            for (let s = 0; s < spokes; s++) {
-              nodes.push({
-                a: (s / spokes) * Math.PI * 2 + (r % 2) * 0.25 + (Math.random() - 0.5) * 0.15,
-                f: r / rings
-              });
-            }
-          }
-          fxItems.push({ type: "web", x, y, r: 8, maxR: 150, alpha: 1, spokes, rings, nodes });
-        }
-      } else if (currentFx === "petals") {
-        const count = isTap ? 18 : 4;
-        for (let i = 0; i < count; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const spd = (isTap ? 2 : 1) + Math.random() * 5;
-          fxItems.push({
-            type: "petal",
-            x, y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd - 2,
-            size: 6 + Math.random() * 6,
-            rot: Math.random() * 6.28,
-            vRot: (Math.random() - 0.5) * 0.15,
-            flip: Math.random() * 6.28,
-            alpha: 1,
-            color: i % 2 === 0 ? "#ff2a6d" : "#ff85a2"
-          });
-        }
-      } else if (currentFx === "vortex") {
-        fxItems.push({ type: "ripple", x, y, r: 8, maxR: 120, alpha: 0.8 });
-      } else if (currentFx === "lightning") {
-        const bolts = isTap ? 6 : 2;
-        for (let b = 0; b < bolts; b++) {
-          const pts = [{ x, y }];
-          let cx = x, cy = y;
-          let angle = Math.random() * Math.PI * 2;
-          for (let seg = 0; seg < 6; seg++) {
-            angle += (Math.random() - 0.5) * 1.1;
-            cx += Math.cos(angle) * (16 + Math.random() * 14);
-            cy += Math.sin(angle) * (16 + Math.random() * 14);
-            pts.push({ x: cx, y: cy });
-          }
-          fxItems.push({ type: "bolt", pts, alpha: 1 });
-        }
-      } else if (currentFx === "bubbles") {
-        const count = isTap ? 12 : 3;
-        for (let i = 0; i < count; i++) {
-          fxItems.push({
-            type: "bubble",
-            x: x + (Math.random() - 0.5) * 30,
-            y: y + (Math.random() - 0.5) * 30,
-            vx: (Math.random() - 0.5) * 1.5,
-            vy: -1.5 - Math.random() * 2.5,
-            r: 5 + Math.random() * 11,
-            alpha: 1
-          });
-        }
-      }
-    }
+    <!-- SCENE 10: THE FINAL SURPRISE -->
+    <section class="scene" id="scene-10" data-title="10. New Year Finale">
+      <div class="scene-inner center-col finale-layout">
+        <div class="finale-heart-frame">
+          <img id="finalePhotoImg" alt="My Princess" />
+          <svg class="golden-heart-svg" viewBox="0 0 320 300" aria-hidden="true">
+            <path
+              d="M160 278 C160 278 24 192 24 96 C24 48 62 16 104 16 C132 16 150 32 160 50 C170 32 188 16 216 16 C258 16 296 48 296 96 C296 192 160 278 160 278 Z"
+              fill="none"
+              stroke="url(#goldGrad)"
+              stroke-width="5"
+              filter="url(#goldGlow)"
+            />
+          </svg>
+        </div>
 
-    // Main 60FPS Render Loop
-    function render(now) {
-      const elapsed = (now - animStartTime) / 1000;
+        <h1 class="luxury-title finale-title" id="finalHeadline">Happy New Year, My Princess! ❤️</h1>
+        <p class="finale-message" id="finalMessage">
+          New year, same favourite person.<br />
+          I don't need a perfect year.<br />
+          I just want more moments with YOU.
+        </p>
 
-      ctx.fillStyle = "#030005";
-      ctx.fillRect(0, 0, W, H);
+        <div class="one-last-thing">
+          <span class="gold-eyebrow">One Last Thing...</span>
+          <button class="btn-luxury heartbeat-btn" id="loveMeFinalBtn">
+            Click If You Love Me ❤️
+          </button>
+        </div>
+      </div>
+    </section>
 
-      // 1. Background soft falling rose petals
-      for (const bp of bgPetals) {
-        bp.y += bp.vy;
-        bp.x += Math.sin(elapsed * 1.5 + bp.sway) * 0.45;
-        bp.rot += bp.vRot;
-        bp.flip += 0.04;
-        if (bp.y > H + 20) { bp.y = -20; bp.x = Math.random() * W; }
-        drawPetalShape(bp.x, bp.y, bp.size, bp.rot, bp.flip, "#c9184a", 0.38);
-      }
+  </main>
 
-      // 2. Update & Draw Portrait Particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+  <!-- Full-Screen Lightbox for Gallery -->
+  <div class="lightbox hidden" id="lightbox">
+    <button class="lightbox-close" id="closeLightboxBtn">✕</button>
+    <button class="lightbox-nav prev" id="prevPhotoBtn">‹</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" alt="Memory" />
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+      <span class="lightbox-date" id="lightboxDate"></span>
+    </div>
+    <button class="lightbox-nav next" id="nextPhotoBtn">›</button>
+  </div>
 
-        if (currentAnim === "rose" && elapsed < 2.1) {
-          // Stage 1: Rose blooms & rotates smoothly
-          const bloom = Math.min(1, elapsed / 1.4);
-          const ease = 1 - Math.pow(1 - bloom, 3);
-          const rot = elapsed * 0.75;
-          const dx = p.sx - W / 2;
-          const dy = p.sy - H * 0.44;
-          const rx = dx * Math.cos(rot) - dy * Math.sin(rot);
-          const ry = dx * Math.sin(rot) + dy * Math.cos(rot);
-          p.x = W / 2 + rx * ease;
-          p.y = H * 0.44 + ry * ease;
-        } else if (currentAnim === "heart" && elapsed < 1.8) {
-          // Stage 1: Beating heart nebula
-          const beat = 1 + Math.sin(elapsed * 8) * 0.07;
-          p.x = W / 2 + (p.sx - W / 2) * beat;
-          p.y = H * 0.44 + (p.sy - H * 0.44) * beat;
-        } else if (currentAnim === "firework" && elapsed < 0.85) {
-          // Stage 1: Firework explosion physics
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.14;
-          p.vx *= 0.96;
-        } else {
-          // Stage 2: Morph smoothly into Her Face!
-          const pull = 0.085;
-          p.vx += (p.tx - p.x) * pull;
-          p.vy += (p.ty - p.y) * pull;
+  <!-- Climax Full-Screen Heart Supernova Overlay -->
+  <div class="climax-overlay hidden" id="climaxOverlay">
+    <div class="climax-heart-burst">❤️</div>
+    <h1 class="climax-title" id="climaxHeadline">I LOVE YOU SO MUCH! ❤️</h1>
+    <p class="climax-sub" id="climaxSubtext">Today, tomorrow, and every New Year after.</p>
+    <button class="btn-ghost" id="replayJourneyBtn">✨ Experience Again From Beginning</button>
+  </div>
 
-          // Magnetic Heart Vortex interaction when finger held down
-          if (pointer.down && currentFx === "vortex") {
-            const dx = p.x - pointer.x;
-            const dy = p.y - pointer.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 130 && dist > 1) {
-              const force = (1 - dist / 130) * 6.5;
-              p.vx += (-dy / dist) * force - (dx / dist) * 1.5;
-              p.vy += (dx / dist) * force - (dy / dist) * 1.5;
-            }
-          }
-
-          p.vx *= 0.78;
-          p.vy *= 0.78;
-          p.x += p.vx;
-          p.y += p.vy;
-
-          // Smooth color transition from Rose/Heart/Firework to real face color
-          p.cr += (p.tr - p.cr) * 0.07;
-          p.cg += (p.tg - p.cg) * 0.07;
-          p.cb += (p.tb - p.cb) * 0.07;
-        }
-
-        const r = Math.round(p.cr);
-        const g = Math.round(p.cg);
-        const b = Math.round(p.cb);
-        const color = `rgb(${r},${g},${b})`;
-
-        // Render particle shape based on chosen Animation mode
-        if (currentAnim === "rose" && elapsed < 2.2) {
-          drawPetalShape(p.x, p.y, p.size * 1.45, p.roseAngle + elapsed, elapsed * 2 + p.phase, color, 0.92);
-        } else if (currentAnim === "text") {
-          const wave = Math.sin(elapsed * 3.5 - p.ty * 0.03) * 0.5 + 0.5;
-          ctx.font = `900 ${(p.size * (1.85 + wave * 0.35)).toFixed(1)}px monospace`;
-          ctx.fillStyle = color;
-          ctx.fillText(p.char, p.x, p.y);
-        } else if (currentAnim === "butterfly") {
-          const flap = Math.abs(Math.sin(elapsed * 9 + p.phase));
-          drawMiniHeart(p.x, p.y, p.size * (0.9 + flap * 0.45), color);
-        } else {
-          // Crisp glowing dot / micro-petal forming HD portrait
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.88, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 3. Update & Draw Active Touch Effects
-      for (let i = fxItems.length - 1; i >= 0; i--) {
-        const fx = fxItems[i];
-
-        if (fx.type === "ripple") {
-          fx.r += 6.5;
-          fx.alpha = Math.max(0, 1 - fx.r / fx.maxR);
-
-          // Push face particles on ripple wave
-          for (let j = 0; j < particles.length; j++) {
-            const p = particles[j];
-            const dx = p.x - fx.x;
-            const dy = p.y - fx.y;
-            const d = Math.hypot(dx, dy);
-            if (Math.abs(d - fx.r) < 22 && d > 1) {
-              const push = (1 - Math.abs(d - fx.r) / 22) * fx.alpha * 3.5;
-              p.vx += (dx / d) * push;
-              p.vy += (dy / d) * push;
-            }
-          }
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(255, 80, 150, ${fx.alpha * 0.75})`;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
-
-          if (fx.alpha <= 0.01) fxItems.splice(i, 1);
-        } else if (fx.type === "web") {
-          fx.r += (fx.maxR - fx.r) * 0.14;
-          fx.alpha -= 0.024;
-          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
-
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 110, 175, ${fx.alpha * 0.8})`;
-          ctx.lineWidth = 1.1;
-          const pts = fx.nodes.map((n) => ({
-            x: fx.x + Math.cos(n.a) * fx.r * n.f,
-            y: fx.y + Math.sin(n.a) * fx.r * n.f
-          }));
-
-          for (let s = 0; s < fx.spokes; s++) {
-            ctx.beginPath();
-            ctx.moveTo(fx.x, fx.y);
-            for (let r = 0; r < fx.rings; r++) {
-              const pt = pts[r * fx.spokes + s];
-              ctx.lineTo(pt.x, pt.y);
-            }
-            ctx.stroke();
-          }
-          for (let r = 0; r < fx.rings; r++) {
-            ctx.beginPath();
-            for (let s = 0; s <= fx.spokes; s++) {
-              const pt = pts[r * fx.spokes + (s % fx.spokes)];
-              s === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
-            }
-            ctx.stroke();
-          }
-          ctx.restore();
-        } else if (fx.type === "petal") {
-          fx.x += fx.vx;
-          fx.y += fx.vy;
-          fx.vy += 0.12;
-          fx.rot += fx.vRot;
-          fx.flip += 0.08;
-          fx.alpha -= 0.016;
-          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
-          drawPetalShape(fx.x, fx.y, fx.size, fx.rot, fx.flip, fx.color, fx.alpha);
-        } else if (fx.type === "bolt") {
-          fx.alpha -= 0.045;
-          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 160, 230, ${fx.alpha})`;
-          ctx.shadowColor = "#ff2a6d";
-          ctx.shadowBlur = 12;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          fx.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-          ctx.stroke();
-          ctx.restore();
-        } else if (fx.type === "bubble") {
-          fx.x += fx.vx;
-          fx.y += fx.vy;
-          fx.alpha -= 0.016;
-          if (fx.alpha <= 0) { fxItems.splice(i, 1); continue; }
-          ctx.save();
-          ctx.strokeStyle = `rgba(255, 150, 200, ${fx.alpha})`;
-          ctx.fillStyle = `rgba(255, 80, 140, ${fx.alpha * 0.2})`;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      requestAnimationFrame(render);
-    }
-
-    // Pointer Events (2-finger pinch zoom safe)
-    window.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 1) pointer.pinching = true;
-    }, { passive: true });
-    window.addEventListener("touchend", () => {
-      setTimeout(() => { pointer.pinching = false; }, 120);
-    }, { passive: true });
-
-    canvas.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary || pointer.pinching) return;
-      pointer.down = true;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      triggerTouchEffect(e.clientX, e.clientY, true);
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      if (!pointer.down || !e.isPrimary || pointer.pinching) return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      const now = performance.now();
-      if (now - lastMoveFx > 55) {
-        lastMoveFx = now;
-        triggerTouchEffect(e.clientX, e.clientY, false);
-      }
-    });
-
-    window.addEventListener("pointerup", () => {
-      pointer.down = false;
-    });
-
-    window.addEventListener("resize", () => {
-      if (loadedImg) initParticles();
-    });
-
-    requestAnimationFrame(render);
-  </script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
