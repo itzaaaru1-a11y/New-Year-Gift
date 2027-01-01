@@ -1,127 +1,8 @@
 (function () {
   const CFG = window.LOVE_CONFIG || {};
-  // Yahan apni girlfriend ka naam likh dein:
-  const HER_NAME = CFG.girlfriendName && CFG.girlfriendName !== "My Princess"
-    ? CFG.girlfriendName
-    : "Ananya";
+  const HER_NAME = CFG.girlfriendName || "My Princess";
 
-  // Agar aap photo nahi dalna chahte toh true rakhein:
-  const NO_PHOTO_MODE = true;
-
-  /* 1. AUTO NO-PHOTO UPGRADE (Photo ki jagah Her Name & 3D Cards) */
-  if (NO_PHOTO_MODE) {
-    // Top-right camera icon hide karein
-    const camBtn = document.getElementById("uploadPhotoBtn");
-    if (camBtn) camBtn.style.display = "none";
-
-    // Scene 3: Photo Canvas ki jagah "I LOVE YOU" particles se uska naam banayein
-    const portraitCanvas = document.getElementById("portraitCanvas");
-    if (portraitCanvas) {
-      const drawNameParticles = () => {
-        const box = document.getElementById("heartFrameBox");
-        const size = Math.max(240, (box && box.clientWidth) || 280);
-        portraitCanvas.width = size;
-        portraitCanvas.height = size;
-        const ctx = portraitCanvas.getContext("2d");
-
-        const off = document.createElement("canvas");
-        off.width = size;
-        off.height = size;
-        const octx = off.getContext("2d");
-        octx.fillStyle = "#fff";
-        octx.textAlign = "center";
-        octx.textBaseline = "middle";
-        const fSize = Math.min(52, Math.floor((size * 0.7) / Math.max(4, HER_NAME.length * 0.55)));
-        octx.font = `bold ${fSize}px Georgia, serif`;
-        octx.fillText(HER_NAME.toUpperCase(), size / 2, size * 0.45);
-        octx.font = "24px serif";
-        octx.fillText("❤️", size / 2, size * 0.65);
-
-        const data = octx.getImageData(0, 0, size, size).data;
-        const word = "ILOVEYOU♥";
-        const pts = [];
-        let idx = 0;
-
-        for (let y = 0; y < size; y += 5) {
-          for (let x = 0; x < size; x += 5) {
-            if (data[(y * size + x) * 4 + 3] > 120) {
-              pts.push({
-                tx: x,
-                ty: y,
-                x: size / 2 + (Math.random() - 0.5) * size * 1.6,
-                y: size / 2 + (Math.random() - 0.5) * size * 1.6,
-                ch: word[idx++ % word.length],
-                gold: Math.random() > 0.35
-              });
-            }
-          }
-        }
-
-        function animateName() {
-          ctx.clearRect(0, 0, size, size);
-          ctx.font = "bold 7.5px monospace";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          for (const p of pts) {
-            p.x += (p.tx - p.x) * 0.08;
-            p.y += (p.ty - p.y) * 0.08;
-            ctx.fillStyle = p.gold ? "rgba(245, 208, 138, 0.95)" : "rgba(255, 75, 130, 0.95)";
-            ctx.fillText(p.ch, p.x, p.y);
-          }
-          requestAnimationFrame(animateName);
-        }
-        animateName();
-      };
-
-      const replayBtn = document.getElementById("replayMorphBtn");
-      if (replayBtn) replayBtn.addEventListener("click", drawNameParticles);
-      setTimeout(drawNameParticles, 500);
-    }
-
-    // Scene 5: Gallery ko 6 "Things I Adore About You" 3D Flip Cards mein badlein
-    const grid = document.getElementById("polaroidGrid");
-    if (grid) {
-      const heading = document.querySelector("#scene-5 .section-heading");
-      const sub = document.querySelector("#scene-5 .soft-sub");
-      if (heading) heading.textContent = `Things I Adore About ${HER_NAME} 💖`;
-      if (sub) sub.textContent = "Tap each card to flip & read";
-
-      const cards = [
-        { icon: "✨", title: "Your Smile", text: "Ek second mein mera poora mood thik kar deti hai. Duniya ki sabse pyari hasi." },
-        { icon: "🎧", title: "Your Voice", text: "Kitna bhi thaka hua din ho, tumhari awaaz sunte hi sukoon mil jaata hai." },
-        { icon: "🥺", title: "Your Cute Anger", text: "Jab tum thoda sa gussa hoti ho, tab toh aur bhi zyada cute lagti ho!" },
-        { icon: "💖", title: "Your Pure Heart", text: "Jis tarah tum chhoti baaton ka khayal rakhti ho, waisa dil kisi ke paas nahi." },
-        { icon: "🌙", title: "Late-Night Talks", text: "Tumse baat karte waqt ghante kab minutes mein nikal jaate hain, pata hi nahi chalta." },
-        { icon: "👑", title: "Just Being You", text: "Tumhe kisi aur jaisa banne ki zaroorat nahi—tum jaisi ho, bilkul perfect ho." }
-      ];
-
-      grid.innerHTML = "";
-      cards.forEach((c) => {
-        const el = document.createElement("div");
-        el.className = "addon-flip-card";
-        el.innerHTML = `
-          <div class="addon-flip-inner">
-            <div class="addon-flip-front"><span>${c.icon}</span><h4>${c.title}</h4></div>
-            <div class="addon-flip-back"><p>${c.text}</p></div>
-          </div>`;
-        el.onclick = () => el.classList.toggle("flipped");
-        grid.appendChild(el);
-      });
-    }
-
-    // Scene 10: Finale Heart Frame mein image ki jagah Golden Name Crest
-    const finaleImg = document.getElementById("finalePhotoImg");
-    const finaleFrame = document.querySelector(".finale-heart-frame");
-    if (finaleImg && finaleFrame) {
-      finaleImg.style.display = "none";
-      const crest = document.createElement("div");
-      crest.className = "addon-finale-crest";
-      crest.innerHTML = `<span>${HER_NAME}</span><div>❤️</div>`;
-      finaleFrame.appendChild(crest);
-    }
-  }
-
-  /* 2. SCENE 4: GOLDEN SCRATCH CARD ADD-ON */
+  /* 1. SCENE 4: GOLDEN SCRATCH CARD ADD-ON (Letter ke niche) */
   const letterPaper = document.getElementById("letterPaper");
   if (letterPaper) {
     const scratchBox = document.createElement("div");
@@ -174,10 +55,11 @@
     if (env) env.addEventListener("click", () => setTimeout(setupScratch, 1050));
   }
 
-  /* 3. SCENE 5: "OPEN WHEN..." MOOD PILLS */
+  /* 2. SCENE 5: MOOD PILLS + EXTRA 3D FLIP CARDS (Photo Gallery ko bina hataye) */
   const scene5Col = document.querySelector("#scene-5 .center-col");
   const polaroidGrid = document.getElementById("polaroidGrid");
   if (scene5Col && polaroidGrid) {
+    // A. Mood Pills Gallery ke upar
     const moodRow = document.createElement("div");
     moodRow.className = "addon-mood-row";
     const toast = document.createElement("div");
@@ -202,9 +84,40 @@
 
     scene5Col.insertBefore(moodRow, polaroidGrid);
     scene5Col.insertBefore(toast, polaroidGrid);
+
+    // B. Extra 3D Adore Flip Cards Gallery ke niche
+    const flipWrap = document.createElement("div");
+    flipWrap.className = "addon-flip-section";
+    flipWrap.innerHTML = `<span class="addon-sub-label">✨ Tap Cards Below To Read Why I Adore You ✨</span>`;
+
+    const flipGrid = document.createElement("div");
+    flipGrid.className = "addon-flip-grid";
+
+    const adoreCards = [
+      { icon: "✨", title: "Your Smile", text: "Ek second mein mera poora mood thik kar deti hai. Duniya ki sabse pyari hasi." },
+      { icon: "🎧", title: "Your Voice", text: "Kitna bhi thaka hua din ho, tumhari awaaz sunte hi sukoon mil jaata hai." },
+      { icon: "🥺", title: "Your Cute Anger", text: "Jab tum thoda sa gussa hoti ho, tab toh aur bhi zyada cute lagti ho!" },
+      { icon: "💖", title: "Your Pure Heart", text: "Jis tarah tum chhoti baaton ka khayal rakhti ho, waisa dil kisi ke paas nahi." }
+    ];
+
+    adoreCards.forEach((c) => {
+      const card = document.createElement("div");
+      card.className = "addon-flip-card";
+      card.innerHTML = `
+        <div class="addon-flip-inner">
+          <div class="addon-flip-front"><span>${c.icon}</span><h4>${c.title}</h4></div>
+          <div class="addon-flip-back"><p>${c.text}</p></div>
+        </div>`;
+      card.onclick = () => card.classList.toggle("flipped");
+      flipGrid.appendChild(card);
+    });
+
+    flipWrap.appendChild(flipGrid);
+    const nextBtn5 = scene5Col.querySelector("[data-next]");
+    scene5Col.insertBefore(flipWrap, nextBtn5);
   }
 
-  /* 4. SCENE 7: HEARTBEAT VIBRATION SYNC BUTTON */
+  /* 3. SCENE 7: HEARTBEAT VIBRATION SYNC BUTTON */
   const infCard = document.querySelector("#scene-7 .infinity-card");
   if (infCard) {
     const hbBtn = document.createElement("button");
@@ -220,7 +133,7 @@
     infCard.insertBefore(hbBtn, infCard.firstChild);
   }
 
-  /* 5. SCENE 9: TAP-TO-REDEEM VIP LOVE COUPONS */
+  /* 4. SCENE 9: TAP-TO-REDEEM VIP LOVE COUPONS */
   const scene9Col = document.querySelector("#scene-9 .center-col");
   const tlScroll = document.querySelector("#scene-9 .timeline-scroll");
   if (scene9Col && tlScroll) {
@@ -245,7 +158,7 @@
     scene9Col.insertBefore(cpGrid, tlScroll);
   }
 
-  /* 6. SCENE 10: RELEASE A WISH LANTERN + VIRAL WEB TOUCH EFFECT */
+  /* 5. SCENE 10: RELEASE A WISH LANTERN + VIRAL WEB TOUCH EFFECT */
   const finaleLayout = document.querySelector("#scene-10 .finale-layout");
   const fxCanvas = document.getElementById("fxCanvas");
   const lanterns = [];
@@ -269,7 +182,6 @@
     if (lastBox) finaleLayout.insertBefore(lanternBtn, lastBox);
   }
 
-  // Har tap par viral Web Constellation effect
   window.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
     const spokes = 7, rings = 2, nodes = [];
@@ -284,7 +196,6 @@
   if (fxCanvas) {
     const fctx = fxCanvas.getContext("2d");
     function drawAddonFx(now) {
-      // Draw webs
       for (let i = webs.length - 1; i >= 0; i--) {
         const w = webs[i];
         w.r += (w.maxR - w.r) * 0.14;
@@ -311,7 +222,6 @@
         fctx.restore();
       }
 
-      // Draw lanterns
       for (let i = lanterns.length - 1; i >= 0; i--) {
         const l = lanterns[i];
         l.y += l.vy;
