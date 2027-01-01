@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=10.0, user-scalable=yes" />
+  <title>For You ❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      background-color: #000;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Courier New', Courier, monospace;
+      touch-action: manipulation pinch-zoom;
+    }
+
+    .portrait {
+      width: 100vw;
+      max-width: 480px;
+      height: 100dvh;
+      min-height: 100vh;
+      font-size: 6.5px;
+      line-height: 6px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      text-align: justify;
+      word-break: break-all;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      background-image: url('photo.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: contrast(138%) brightness(115%);
+    }
+
+    /* Touch Wave / Ripple Layer */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .wave-ring {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 65, 108, 0.95);
+      box-shadow: 0 0 14px rgba(255, 65, 108, 0.85), inset 0 0 8px rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: waveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .wave-ring.outer {
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 18px rgba(255, 105, 135, 0.65);
+      animation-delay: 0.08s;
+    }
+
+    @keyframes waveExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(6.5);
+        opacity: 0;
+      }
+    }
+
+    .tap-heart {
+      position: absolute;
+      font-size: 14px;
+      transform: translate(-50%, -50%);
+      animation: heartFloat 0.95s ease-out forwards;
+      filter: drop-shadow(0 0 6px rgba(255, 50, 90, 0.8));
+    }
+
+    @keyframes heartFloat {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.2);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="portrait" id="textWall"></div>
+  <div id="fx-layer"></div>
+
+  <script>
+    // Yahan apna message likhein
+    const phrase = "I LOVE YOU ❤️ ";
+    const wall = document.getElementById("textWall");
+    const fxLayer = document.getElementById("fx-layer");
+
+    // Phone ki screen height/width ke hisab se auto-fit text
+    function fillPortraitText() {
+      const area = window.innerWidth * window.innerHeight;
+      const repeatCount = Math.max(3500, Math.ceil(area / 14));
+      wall.innerText = phrase.repeat(repeatCount);
+    }
+    fillPortraitText();
+
+    // Screen par kahin bhi touch karne par wave + hearts effect
+    function spawnWave(x, y) {
+      if (navigator.vibrate) {
+        navigator.vibrate(20);
+      }
+
+      const ring1 = document.createElement("div");
+      ring1.className = "wave-ring";
+      ring1.style.left = x + "px";
+      ring1.style.top = y + "px";
+
+      const ring2 = document.createElement("div");
+      ring2.className = "wave-ring outer";
+      ring2.style.left = x + "px";
+      ring2.style.top = y + "px";
+
+      fxLayer.appendChild(ring1);
+      fxLayer.appendChild(ring2);
+
+      const emojis = ["❤️", "✨", "💖"];
+      for (let i = 0; i < 3; i++) {
+        const heart = document.createElement("span");
+        heart.className = "tap-heart";
+        heart.textContent = emojis[i % emojis.length];
+        heart.style.left = x + "px";
+        heart.style.top = y + "px";
+
+        const angle = (-90 + (i - 1) * 40) * (Math.PI / 180);
+        const dist = 45 + Math.random() * 25;
+        heart.style.setProperty("--dx", `calc(-50% + ${Math.cos(angle) * dist}px)`);
+        heart.style.setProperty("--dy", `calc(-50% + ${Math.sin(angle) * dist}px)`);
+
+        fxLayer.appendChild(heart);
+        setTimeout(() => heart.remove(), 1000);
+      }
+
+      setTimeout(() => {
+        ring1.remove();
+        ring2.remove();
+      }, 950);
+    }
+
+    // Single tap par wave chalegi, 2-finger zoom par interference nahi hoga
+    window.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary) return;
+      spawnWave(e.clientX, e.clientY);
+    });
+  </script>
+</body>
+</html>
